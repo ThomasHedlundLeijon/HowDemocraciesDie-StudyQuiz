@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How Democracies Die — Instuderingsapp</title>
+<style>
+:root{
+  --ink:#1B2A4A;
+  --ink-soft:#3C4E70;
+  --parchment:#F4EFE6;
+  --parchment-dark:#E8E0D0;
+  --paper:#FBF8F2;
+  --brass:#A8813C;
+  --brass-light:#C9A560;
+  --good:#3A6B4A;
+  --good-bg:#E4EEE4;
+  --bad:#9A3B33;
+  --bad-bg:#F3E3E0;
+  --line:#D8CFBC;
+  --serif:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
+  --sans:'Avenir Next','Segoe UI',Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--parchment);
+  color:var(--ink);
+  font-family:var(--sans);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--brass-light);color:var(--ink);}
+
+/* Layout */
+.app{display:flex;min-height:100vh;}
+.sidebar{
+  width:236px;flex-shrink:0;background:var(--ink);color:var(--parchment);
+  padding:28px 0;position:sticky;top:0;height:100vh;overflow-y:auto;
+}
+.brand{padding:0 24px 22px 24px;border-bottom:1px solid rgba(244,239,230,.15);margin-bottom:14px;}
+.brand .mark{font-family:var(--serif);font-size:1.55rem;line-height:1.15;letter-spacing:.2px;}
+.brand .mark em{font-style:italic;color:var(--brass-light);}
+.brand .sub{font-size:.72rem;color:#B9C2D6;margin-top:6px;}
+nav.navlist{display:flex;flex-direction:column;padding:4px 0;}
+nav.navlist button{
+  all:unset;cursor:pointer;padding:11px 24px;font-size:.93rem;color:#CBD3E4;
+  border-left:3px solid transparent;transition:background .15s,color .15s,border-color .15s;
+}
+nav.navlist button:hover{background:rgba(244,239,230,.06);color:#fff;}
+nav.navlist button.active{background:rgba(201,165,96,.14);color:#fff;border-left-color:var(--brass-light);}
+.side-stats{margin:20px 24px 0 24px;padding-top:16px;border-top:1px solid rgba(244,239,230,.15);font-size:.76rem;color:#9FAAC4;}
+.side-stats .row{display:flex;justify-content:space-between;margin-bottom:6px;}
+.side-stats .row b{color:var(--brass-light);font-weight:600;}
+
+main{flex:1;min-width:0;padding:48px 56px 90px 56px;max-width:960px;}
+section{display:none;}
+section.active{display:block;animation:rise .35s ease;}
+@keyframes rise{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+h1{font-family:var(--serif);font-size:2.3rem;margin:0 0 8px 0;font-weight:600;}
+h2{font-family:var(--serif);font-size:1.5rem;margin:0 0 14px 0;font-weight:600;color:var(--ink);}
+h3{font-family:var(--serif);font-size:1.15rem;margin:0 0 8px 0;font-weight:600;}
+p{max-width:66ch;color:var(--ink-soft);}
+.lede{font-size:1.08rem;max-width:62ch;}
+
+/* Home */
+.home-hero{border-bottom:1px solid var(--line);padding-bottom:34px;margin-bottom:34px;}
+.home-hero .kicker{font-size:.82rem;color:var(--brass);margin-bottom:10px;}
+.kicker{font-size:.82rem;color:var(--brass);}
+.transform-row{display:flex;gap:18px;margin-top:26px;flex-wrap:wrap;}
+.transform-card{
+  flex:1;min-width:220px;background:var(--paper);border:1px solid var(--line);
+  border-radius:2px;padding:18px 18px 16px;position:relative;
+}
+.transform-card .num{font-family:var(--serif);font-size:1.7rem;color:var(--brass);}
+.transform-card h4{margin:6px 0 6px;font-size:1rem;font-family:var(--serif);}
+.transform-card p{font-size:.86rem;margin:0;color:var(--ink-soft);}
+
+.home-nav{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:32px;}
+.home-nav button{
+  all:unset;cursor:pointer;background:var(--ink);color:var(--parchment);padding:20px 22px;
+  border-radius:2px;transition:transform .15s, background .15s;
+}
+.home-nav button:hover{background:var(--ink-soft);transform:translateY(-2px);}
+.home-nav button .t{font-family:var(--serif);font-size:1.15rem;display:block;margin-bottom:4px;}
+.home-nav button .d{font-size:.82rem;color:#C7CEDF;}
+
+/* Flashcards */
+.fc-controls{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:22px;align-items:center;}
+.fc-controls input[type=text]{
+  flex:1;min-width:180px;padding:9px 12px;border:1px solid var(--line);background:var(--paper);
+  font-family:var(--sans);font-size:.9rem;border-radius:2px;color:var(--ink);
+}
+.chip{
+  all:unset;cursor:pointer;padding:7px 13px;font-size:.8rem;border:1px solid var(--line);
+  border-radius:20px;color:var(--ink-soft);background:var(--paper);
+}
+.chip.active{background:var(--ink);color:var(--parchment);border-color:var(--ink);}
+.fc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;}
+.flashcard{
+  perspective:1200px;height:170px;cursor:pointer;
+}
+.flashcard .inner{
+  position:relative;width:100%;height:100%;transition:transform .5s;
+  transform-style:preserve-3d;
+}
+.flashcard.flipped .inner{transform:rotateY(180deg);}
+.flashcard .face{
+  position:absolute;inset:0;backface-visibility:hidden;border-radius:3px;
+  padding:16px;display:flex;flex-direction:column;
+}
+.flashcard .front{background:var(--paper);border:1px solid var(--line);}
+.flashcard .front .cat{font-size:.68rem;color:var(--brass);margin-bottom:8px;}
+.flashcard .front .term{font-family:var(--serif);font-size:1.15rem;color:var(--ink);margin-top:auto;margin-bottom:auto;}
+.flashcard .front .hint{font-size:.72rem;color:#9c9382;margin-top:auto;}
+.flashcard .back{background:var(--ink);color:var(--parchment);transform:rotateY(180deg);overflow-y:auto;}
+.flashcard .back p{color:#DCE2EE;font-size:.82rem;margin:0;}
+.fc-actions{display:flex;gap:8px;margin-top:auto;padding-top:10px;}
+.fc-actions button{
+  all:unset;cursor:pointer;font-size:.68rem;padding:5px 9px;border-radius:12px;
+}
+.fc-actions .done{background:var(--good);color:#fff;}
+.fc-actions .later{background:rgba(255,255,255,.12);color:#DCE2EE;}
+.flashcard.mastered .front{border-color:var(--good);border-width:2px;}
+.flashcard.mastered .front .term::after{content:" ✓";color:var(--good);}
+
+/* Quiz */
+.quiz-setup{background:var(--paper);border:1px solid var(--line);padding:26px;border-radius:2px;max-width:560px;}
+.setup-group{margin-bottom:18px;}
+.setup-group label{display:block;font-size:.78rem;color:var(--brass);margin-bottom:8px;}
+.pill-row{display:flex;gap:8px;flex-wrap:wrap;}
+.pill{
+  all:unset;cursor:pointer;padding:8px 14px;border:1px solid var(--line);border-radius:2px;
+  font-size:.85rem;color:var(--ink-soft);
+}
+.pill.active{background:var(--ink);color:var(--parchment);border-color:var(--ink);}
+.start-btn{
+  all:unset;cursor:pointer;background:var(--brass);color:#fff;padding:12px 26px;
+  border-radius:2px;font-size:.9rem;margin-top:6px;display:inline-block;
+}
+.start-btn:hover{background:#8f6c30;}
+
+.quiz-bar{height:5px;background:var(--parchment-dark);border-radius:3px;overflow:hidden;margin-bottom:22px;}
+.quiz-bar .fill{height:100%;background:var(--brass);width:0%;transition:width .3s;}
+.q-meta{display:flex;justify-content:space-between;font-size:.78rem;color:var(--ink-soft);margin-bottom:10px;}
+.q-card{background:var(--paper);border:1px solid var(--line);padding:28px;border-radius:2px;}
+.q-topic{font-size:.72rem;color:var(--brass);margin-bottom:10px;}
+.q-text{font-family:var(--serif);font-size:1.25rem;margin-bottom:20px;}
+.opt{
+  display:block;width:100%;text-align:left;all:unset;cursor:pointer;
+  padding:13px 16px;border:1px solid var(--line);border-radius:2px;margin-bottom:10px;
+  font-size:.92rem;color:var(--ink);background:var(--paper);transition:background .15s,border-color .15s;
+}
+.opt:hover{border-color:var(--brass);}
+.opt.correct{background:var(--good-bg);border-color:var(--good);color:var(--good);}
+.opt.incorrect{background:var(--bad-bg);border-color:var(--bad);color:var(--bad);}
+.opt.disabled{cursor:default;}
+.feedback{margin-top:14px;padding:14px 16px;border-radius:2px;font-size:.86rem;display:none;}
+.feedback.show{display:block;}
+.feedback.right{background:var(--good-bg);color:var(--good);}
+.feedback.wrong{background:var(--bad-bg);color:var(--bad);}
+.q-nav{display:flex;justify-content:flex-end;margin-top:18px;}
+.next-btn{
+  all:unset;cursor:pointer;background:var(--ink);color:var(--parchment);padding:10px 22px;
+  border-radius:2px;font-size:.86rem;display:none;
+}
+.next-btn.show{display:inline-block;}
+
+.result-card{background:var(--paper);border:1px solid var(--line);padding:36px;border-radius:2px;text-align:center;}
+.result-card .score{font-family:var(--serif);font-size:3rem;color:var(--brass);}
+.result-card .label{color:var(--ink-soft);margin-bottom:20px;}
+
+/* Visualizations */
+.viz-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;}
+.viz-panel{display:none;background:var(--paper);border:1px solid var(--line);padding:30px;border-radius:2px;}
+.viz-panel.active{display:block;}
+.crit-wheel{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;}
+.crit-item{
+  border:1px solid var(--line);padding:16px;border-radius:2px;cursor:pointer;background:var(--parchment);
+  transition:background .15s;
+}
+.crit-item:hover,.crit-item.open{background:var(--ink);color:var(--parchment);}
+.crit-item .n{font-family:var(--serif);color:var(--brass-light);font-size:.85rem;}
+.crit-item h4{margin:6px 0;font-size:.95rem;font-family:var(--serif);}
+.crit-item .exp{font-size:.8rem;display:none;color:#DCE2EE;}
+.crit-item.open .exp{display:block;}
+.crit-item:not(.open) .exp{display:none;}
+
+.timeline{position:relative;padding-left:26px;border-left:2px solid var(--line);}
+.tl-item{position:relative;padding-bottom:30px;}
+.tl-item::before{content:'';position:absolute;left:-32px;top:2px;width:11px;height:11px;border-radius:50%;background:var(--brass);border:2px solid var(--paper);}
+.tl-item .yr{font-family:var(--serif);color:var(--brass);font-size:.95rem;}
+.tl-item h4{margin:4px 0;font-size:1rem;}
+.tl-item p{font-size:.85rem;margin:0;}
+
+.inst-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;}
+.inst-card{border:1px solid var(--line);background:var(--parchment);padding:14px;border-radius:2px;font-size:.85rem;}
+.inst-card b{display:block;font-family:var(--serif);font-size:.95rem;margin-bottom:4px;color:var(--ink);}
+
+.cond-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;}
+.cond-card{border:1px solid var(--brass-light);border-left:4px solid var(--brass);background:var(--parchment);padding:14px 16px;border-radius:2px;}
+.cond-card .w{height:6px;background:var(--parchment-dark);border-radius:3px;margin-top:8px;overflow:hidden;}
+.cond-card .w div{height:100%;background:var(--brass);}
+.cond-card p{font-size:.8rem;margin:6px 0 0;}
+
+table.cmp{width:100%;border-collapse:collapse;font-size:.86rem;}
+table.cmp th,table.cmp td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top;}
+table.cmp th{background:var(--ink);color:var(--parchment);font-family:var(--serif);font-weight:500;}
+table.cmp tr:nth-child(even) td{background:var(--parchment);}
+
+.balance{display:flex;gap:18px;margin-top:6px;flex-wrap:wrap;}
+.bal-col{flex:1;min-width:240px;border-radius:2px;padding:18px;}
+.bal-col.pro{background:var(--good-bg);border:1px solid var(--good);}
+.bal-col.con{background:var(--bad-bg);border:1px solid var(--bad);}
+.bal-col h4{margin-top:0;font-family:var(--serif);}
+.bal-col ul{padding-left:18px;font-size:.85rem;margin:0;}
+.bal-col li{margin-bottom:8px;}
+
+/* Charts & punching bag */
+.chart-note{font-size:.75rem;color:#9c9382;margin-top:6px;font-style:italic;max-width:60ch;}
+.bag-wrap{max-width:340px;margin:0 auto;}
+.bag-wrap svg{width:100%;height:auto;display:block;}
+.bag-caption{text-align:center;font-size:.85rem;color:var(--ink-soft);margin-top:10px;max-width:52ch;margin-left:auto;margin-right:auto;}
+
+/* Temple / three pillars */
+.temple-wrap{max-width:520px;margin:0 auto;}
+.temple-wrap svg{width:100%;height:auto;display:block;}
+.temple-wrap .col-shape{transition:fill .25s, filter .25s;cursor:pointer;}
+.temple-wrap .col-shape:hover, .temple-wrap .col-shape.active{fill:var(--brass);filter:drop-shadow(0 0 6px rgba(168,129,60,.5));}
+.pillar-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:26px;}
+.pillar-card{background:var(--paper);border:1px solid var(--line);border-radius:2px;padding:18px 20px;cursor:pointer;transition:border-color .2s, transform .2s;}
+.pillar-card:hover{transform:translateY(-2px);}
+.pillar-card.active{border-color:var(--brass);border-width:2px;}
+.pillar-card .roman{font-family:var(--serif);color:var(--brass);font-size:1.3rem;}
+.pillar-card h4{margin:4px 0 10px;font-size:1.05rem;}
+.pillar-card .pblock{margin-bottom:10px;}
+.pillar-card .pblock .lbl{font-size:.68rem;color:var(--brass);text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px;}
+.pillar-card .pblock p{margin:0;font-size:.83rem;color:var(--ink-soft);}
+.pillar-card .pblock{display:none;}
+.pillar-card.active .pblock{display:block;}
+
+/* Reading questions */
+.rq-item{background:var(--paper);border:1px solid var(--line);border-radius:2px;margin-bottom:14px;overflow:hidden;}
+.rq-head{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;width:100%;padding:18px 20px;box-sizing:border-box;}
+.rq-head h3{margin:0;font-size:1.08rem;}
+.rq-head .arrow{color:var(--brass);font-size:1.1rem;transition:transform .2s;flex-shrink:0;margin-left:12px;}
+.rq-item.open .rq-head .arrow{transform:rotate(90deg);}
+.rq-body{max-height:0;overflow:hidden;transition:max-height .3s ease;}
+.rq-item.open .rq-body{max-height:900px;}
+.rq-body-inner{padding:0 20px 20px;display:grid;gap:14px;}
+.rq-block{border-left:3px solid var(--brass);padding:4px 0 4px 14px;}
+.rq-block .lbl{font-size:.72rem;color:var(--brass);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;}
+.rq-block p{margin:0;font-size:.88rem;color:var(--ink-soft);max-width:70ch;}
+
+/* Examples */
+.ex-card{position:relative;}
+.ex-card .flag{font-size:.72rem;color:var(--brass);margin-bottom:2px;}
+.debated-card{background:var(--paper);border:1px solid var(--brass-light);border-radius:2px;padding:20px 22px;margin-bottom:18px;}
+.debated-card .badge{display:inline-block;font-size:.68rem;background:var(--brass);color:#fff;padding:3px 9px;border-radius:10px;margin-bottom:10px;}
+.debated-card h4{margin:0 0 8px;font-family:var(--serif);font-size:1.1rem;}
+.debated-card .split{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;}
+.debated-card .split > div{flex:1;min-width:220px;font-size:.85rem;color:var(--ink-soft);}
+.debated-card .split .h{font-size:.72rem;color:var(--brass);margin-bottom:6px;text-transform:uppercase;letter-spacing:.03em;}
+.history-card{background:var(--paper);border:1px solid var(--line);border-radius:2px;padding:20px 22px;margin-bottom:18px;}
+.history-card h4{margin:0 0 4px;font-family:var(--serif);font-size:1.1rem;}
+.history-card .yr{font-size:.75rem;color:var(--brass);margin-bottom:8px;}
+.history-card p{font-size:.87rem;margin:0 0 8px;color:var(--ink-soft);}
+.history-card .tie{font-size:.78rem;color:var(--ink);background:var(--parchment);padding:8px 12px;border-radius:2px;margin-top:8px;}
+.history-card .tie b{color:var(--brass);}
+
+/* XYZ-PSM */
+.xyz-layout{display:grid;grid-template-columns:1.1fr 0.9fr;gap:26px;align-items:start;margin-bottom:10px;}
+@media(max-width:820px){.xyz-layout{grid-template-columns:1fr;}}
+.xyz-scene-wrap{background:var(--paper);border:1px solid var(--line);border-radius:2px;padding:14px;}
+.xyz-scene-wrap svg{width:100%;height:auto;display:block;cursor:grab;touch-action:none;}
+.xyz-scene-wrap svg:active{cursor:grabbing;}
+.xyz-controls{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:.74rem;color:#9c9382;}
+.xyz-controls button{all:unset;cursor:pointer;font-size:.74rem;color:var(--brass);text-decoration:underline;}
+.xyz-detail{background:var(--ink);color:var(--parchment);border-radius:2px;padding:20px 22px;min-height:220px;}
+.xyz-detail .ph{color:#9FAAC4;font-size:.85rem;}
+.xyz-detail .name{font-family:var(--serif);font-size:1.3rem;color:#fff;margin-bottom:4px;}
+.xyz-detail .ref{font-size:.72rem;color:var(--brass-light);margin-bottom:12px;}
+.xyz-detail p.desc{color:#DCE2EE;font-size:.88rem;margin:0;}
+.xyz-detail .ax-block{border-left:3px solid var(--brass-light);padding:3px 0 3px 12px;margin-bottom:10px;}
+.xyz-detail .ax-block .lbl{font-size:.74rem;color:var(--brass-light);font-weight:600;margin-bottom:3px;}
+.xyz-detail .ax-block p{margin:0;font-size:.82rem;color:#DCE2EE;line-height:1.45;}
+.formula-box{background:var(--ink);color:#fff;border-radius:2px;padding:22px 26px;text-align:center;font-family:var(--serif);font-size:1.3rem;margin:18px 0;letter-spacing:.02em;}
+.formula-box .sub{font-family:var(--sans);font-size:.75rem;color:#9FAAC4;margin-top:8px;letter-spacing:0;}
+.caveat-box{background:var(--parchment-dark);border-left:4px solid var(--brass);padding:14px 18px;border-radius:2px;font-size:.85rem;color:var(--ink-soft);margin:16px 0;}
+.caveat-box b{color:var(--ink);}
+.party-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:16px;}
+.party-card{background:var(--paper);border:1px solid var(--line);border-radius:2px;padding:16px 18px;}
+.party-card .pn{font-family:var(--serif);font-size:1.05rem;}
+.party-card .pf{font-size:.72rem;color:var(--brass);margin:4px 0 8px;}
+.party-card p{margin:0;font-size:.83rem;color:var(--ink-soft);}
+.xyz-two-col{columns:2;column-gap:32px;}
+@media(max-width:760px){.xyz-two-col{columns:1;}}
+.xyz-two-col p{break-inside:avoid;}
+.xyz-mini-card{text-align:center;}
+.xyz-mini-card .mini-name{font-size:.82rem;font-weight:600;color:var(--ink);margin-top:6px;display:block;}
+.xyz-mini-card .mini-fi{font-size:.7rem;color:var(--brass);}
+.xyz-mini-card{cursor:pointer;}
+.xyz-tooltip{
+  position:fixed;z-index:60;max-width:300px;background:var(--ink);color:var(--parchment);
+  border-radius:2px;padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.4);
+  pointer-events:none;display:none;max-height:80vh;overflow-y:auto;
+}
+.xyz-tooltip.show{display:block;}
+.xyz-tooltip .tt-name{font-family:var(--serif);font-size:1.05rem;color:#fff;margin-bottom:10px;}
+.xyz-tooltip .ax-block{border-left:3px solid var(--brass-light);padding:3px 0 3px 12px;margin-bottom:9px;}
+.xyz-tooltip .ax-block .lbl{font-size:.72rem;color:var(--brass-light);font-weight:600;margin-bottom:2px;}
+.xyz-tooltip .ax-block p{margin:0;font-size:.8rem;color:#DCE2EE;line-height:1.4;}
+
+/* Dashboard */
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:30px;}
+.dash-card{background:var(--paper);border:1px solid var(--line);padding:20px;border-radius:2px;}
+.dash-card .big{font-family:var(--serif);font-size:2.2rem;color:var(--brass);}
+.dash-card .lbl{font-size:.78rem;color:var(--ink-soft);}
+.reset-link{all:unset;cursor:pointer;font-size:.8rem;color:var(--bad);text-decoration:underline;}
+
+/* mobile */
+@media(max-width:760px){
+  .app{flex-direction:column;}
+  .sidebar{width:100%;height:auto;position:relative;padding:16px 0;}
+  nav.navlist{flex-direction:row;overflow-x:auto;}
+  nav.navlist button{border-left:none;border-bottom:3px solid transparent;white-space:nowrap;}
+  nav.navlist button.active{border-left-color:transparent;border-bottom-color:var(--brass-light);}
+  .side-stats{display:none;}
+  main{padding:28px 20px 70px;}
+  h1{font-size:1.7rem;}
+}
+</style>
+
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">How Democracies <em>Die</em></div>
+      <div class="sub">Instuderingsapp · Levitsky &amp; Ziblatt (2018)</div>
+    </div>
+    <nav class="navlist" id="nav">
+      <button data-section="home" class="active">Startsida</button>
+      <button data-section="flashcards">Centrala begrepp</button>
+      <button data-section="quiz">Quiz</button>
+      <button data-section="viz">Visuella förklaringar</button>
+      <button data-section="readingq">Läsfrågor: vad, varför, hur</button>
+      <button data-section="examples">Exempel från verkligheten</button>
+      <button data-section="dashboard">Min framgång</button>
+    </nav>
+    <div class="side-stats">
+      <div class="row"><span>Begrepp klara</span><b id="statFcDone">0/24</b></div>
+      <div class="row"><span>Quiz besvarade</span><b id="statQuizDone">0</b></div>
+      <div class="row"><span>Träffsäkerhet</span><b id="statAcc">—</b></div>
+    </div>
+  </aside>
+
+  <main>
+
+    <!-- HOME -->
+    <section id="sec-home" class="active">
+      <div class="home-hero">
+        <div class="kicker">Crown Publishing, 2018</div>
+        <h1>How Democracies Die</h1>
+        <p class="lede">Steven Levitsky och Daniel Ziblatt, båda statsvetare vid Harvard, ställer en fråga som blivit alltmer aktuell: hur dör demokratier egentligen idag? Deras svar är att det sällan sker genom tanks och kuppmakare — det sker gradvis, genom folkvalda ledare som steg för steg monterar ned de institutioner och normer som håller demokratin igång, ofta med lagens bokstav på sin sida.</p>
+        <p class="lede">Boken bygger ett ramverk kring fyra beteendemässiga varningstecken för att känna igen auktoritära politiker innan de kommer till makten, och kring två oskrivna "skyddsräcken" — ömsesidig tolerans och institutionell återhållsamhet — som boken menar är minst lika viktiga för demokratins överlevnad som de skrivna lagarna.</p>
+      </div>
+
+      <h2>De två grundnormerna</h2>
+      <div class="transform-row">
+        <div class="transform-card">
+          <div class="num">I</div>
+          <h4>Ömsesidig tolerans</h4>
+          <p>Att acceptera sina politiska rivaler som legitima medtävlare om makten — inte som fiender eller förrädare — även när man starkt ogillar deras idéer.</p>
+        </div>
+        <div class="transform-card">
+          <div class="num">II</div>
+          <h4>Institutionell återhållsamhet</h4>
+          <p>Att avstå från att utnyttja sina lagliga befogenheter till max, även när det är tekniskt tillåtet, eftersom det skulle skada systemets anda.</p>
+        </div>
+        <div class="transform-card">
+          <div class="num">III</div>
+          <h4>Litmus-testet</h4>
+          <p>Fyra beteendemässiga varningstecken för att känna igen en auktoritär politiker innan hen kommer till makten — även utan en öppen antidemokratisk deklaration.</p>
+        </div>
+      </div>
+
+      <h2 style="margin-top:34px;">Fortsätt studera</h2>
+      <div class="home-nav">
+        <button data-goto="flashcards"><span class="t">Centrala begrepp</span><span class="d">24 flashcards — vänd, sök och filtrera på kategori.</span></button>
+        <button data-goto="quiz"><span class="t">Quiz</span><span class="d">50 frågor fördelade på åtta teman, i valfri längd.</span></button>
+        <button data-goto="viz"><span class="t">Visuella förklaringar</span><span class="d">Interaktiva diagram över litmus-testet, skyddsräckena och historiska fall.</span></button>
+        <button data-goto="readingq"><span class="t">Läsfrågor: vad, varför, hur</span><span class="d">Tre centrala frågor att ta med sig i läsningen, med fördjupande svar.</span></button>
+        <button data-goto="examples"><span class="t">Exempel från verkligheten</span><span class="d">Länder och historiska händelser som konkretiserar teorin.</span></button>
+        <button data-goto="dashboard"><span class="t">Min framgång</span><span class="d">Se din statistik och nollställ ditt sparade resultat.</span></button>
+      </div>
+    </section>
+
+    <!-- FLASHCARDS -->
+    <section id="sec-flashcards">
+      <h1>Centrala begrepp</h1>
+      <p class="lede">Klicka på ett kort för att vända det. Markera som klart eller spara till repetition — din progress sparas automatiskt.</p>
+      <div class="fc-controls">
+        <input type="text" id="fcSearch" placeholder="Sök begrepp…">
+      </div>
+      <div class="fc-controls" id="fcFilters"></div>
+      <div class="fc-grid" id="fcGrid"></div>
+    </section>
+
+    <!-- QUIZ -->
+    <section id="sec-quiz">
+      <h1>Quiz</h1>
+      <div id="quizSetup" class="quiz-setup">
+        <div class="setup-group">
+          <label>Tema</label>
+          <div class="pill-row" id="topicPills"></div>
+        </div>
+        <div class="setup-group">
+          <label>Antal frågor</label>
+          <div class="pill-row" id="lengthPills">
+            <button class="pill" data-len="10">10</button>
+            <button class="pill active" data-len="25">25</button>
+            <button class="pill" data-len="50">50</button>
+            <button class="pill" data-len="all">Alla</button>
+          </div>
+        </div>
+        <button class="start-btn" id="startQuizBtn">Starta quiz</button>
+      </div>
+
+      <div id="quizPlay" style="display:none;">
+        <div class="q-meta"><span id="qCounter"></span><span id="qScore"></span></div>
+        <div class="quiz-bar"><div class="fill" id="quizFill"></div></div>
+        <div class="q-card">
+          <div class="q-topic" id="qTopic"></div>
+          <div class="q-text" id="qText"></div>
+          <div id="qOpts"></div>
+          <div class="feedback" id="qFeedback"></div>
+          <div class="q-nav"><button class="next-btn" id="nextBtn">Nästa fråga →</button></div>
+        </div>
+      </div>
+
+      <div id="quizResult" style="display:none;">
+        <div class="result-card">
+          <div class="score" id="resultScore"></div>
+          <div class="label" id="resultLabel"></div>
+          <button class="start-btn" id="retryBtn">Nytt quiz</button>
+        </div>
+        <div id="resultChartWrap" style="margin-top:26px;"></div>
+      </div>
+    </section>
+
+    <!-- VISUALIZATIONS -->
+    <section id="sec-viz">
+      <h1>Visuella förklaringar</h1>
+      <div class="viz-tabs" id="vizTabs">
+        <button class="pill active" data-viz="litmus">Litmus-testet</button>
+        <button class="pill" data-viz="guardrails">Skyddsräckena</button>
+        <button class="pill" data-viz="steps">Tre steg för att kapa demokratin</button>
+        <button class="pill" data-viz="timeline">Historiska fall</button>
+        <button class="pill" data-viz="death">Plötslig död vs. tusen snitt</button>
+        <button class="pill" data-viz="polarization">Polarisering</button>
+      </div>
+
+      <div class="viz-panel active" id="viz-litmus">
+        <h3>De fyra varningstecknen (litmus-testet)</h3>
+        <p>Byggt vidare på Juan Linz arbete. En politiker som uppfyller <b>ett enda</b> av dessa fyra är enligt boken skäl till oro. Klicka på ett kort för att läsa mer.</p>
+        <div class="crit-wheel" id="litmusWheel"></div>
+        <div id="litmusChart" style="margin-top:26px;max-width:520px;"></div>
+        <p class="chart-note">Alla fyra staplar är lika höga med flit: inget av tecknen väger tyngre än de andra — vart och ett räcker enskilt för att motivera oro.</p>
+      </div>
+
+      <div class="viz-panel" id="viz-guardrails">
+        <h3>Demokratins skyddsräcken</h3>
+        <p>Boken liknar ömsesidig tolerans och institutionell återhållsamhet vid vägräcken: osynliga tills de behövs, men avgörande för att hålla den politiska konkurrensen på vägen genom skarpa kurvor.</p>
+        <div class="pill-row" id="railToggle" style="margin-bottom:18px;">
+          <button class="pill active" data-rail="intact">Skyddsräcken intakta</button>
+          <button class="pill" data-rail="broken">Skyddsräcken nedslitna</button>
+        </div>
+        <div class="bag-wrap" id="railStage" style="max-width:420px;"></div>
+        <div class="bag-caption" id="railCaption"></div>
+      </div>
+
+      <div class="viz-panel" id="viz-steps">
+        <h3>Tre steg för att kapa en demokrati inifrån</h3>
+        <p>Så beskriver boken den vanligaste vägen för en folkvald ledare att montera ned demokratin efter att ha vunnit makten — inte genom en kupp, utan steg för steg.</p>
+        <div class="crit-wheel" id="stepsWheel"></div>
+      </div>
+
+      <div class="viz-panel" id="viz-timeline">
+        <h3>Historiska fall — auktoritär uppgång och demokratisk tillbakagång</h3>
+        <div class="timeline" id="hddTimeline"></div>
+      </div>
+
+      <div class="viz-panel" id="viz-death">
+        <h3>Plötslig död jämfört med död genom tusen snitt</h3>
+        <table class="cmp">
+          <tr><th>Egenskap</th><th>Plötslig död (kupp)</th><th>Död genom tusen snitt</th></tr>
+          <tr><td>Hur det ser ut</td><td>En enda dramatisk, ofta våldsam händelse — militären tar makten, parlamentet upplöses med vapenmakt.</td><td>En lång rad små, var för sig tekniskt lagliga steg som tillsammans urholkar systemet.</td></tr>
+          <tr><td>Tidsförlopp</td><td>Timmar eller dagar.</td><td>Månader, år eller till och med decennier.</td></tr>
+          <tr><td>Exempel</td><td>Chile 1973, Argentina (flera kupper 1930–1976)</td><td>Venezuela under Chávez, Ungern under Orbán, Peru under Fujimoris självkupp 1992</td></tr>
+          <tr><td>Svårighet att upptäcka</td><td>Uppenbar för alla — det finns ett tydligt "före" och "efter".</td><td>Mycket svår att upptäcka i tid — ledaren fortsätter ofta vinna val och hävdar demokratisk legitimitet genom hela processen.</td></tr>
+        </table>
+        <p style="margin-top:14px;">Boken argumenterar att den andra formen — död genom tusen snitt — är den vanligaste dödsorsaken för demokratier i vår egen tid, vilket gör god medborgerlig vaksamhet svårare men samtidigt viktigare.</p>
+      </div>
+
+      <div class="viz-panel" id="viz-polarization">
+        <h3>Illustrerad trend: polarisering i den amerikanska kongressen</h3>
+        <div id="polChart" style="max-width:560px;"></div>
+        <p class="chart-note">Förenklad, illustrativ trendlinje — inte exakta mätvärden från något specifikt index (som DW-NOMINATE). Den faktiska, långsiktiga ökningen i partipolitisk polarisering sedan ungefär 1990-talet är dock väl dokumenterad i statsvetenskaplig forskning.</p>
+        <h4 style="margin-top:26px;">Två bakomliggande krafter, enligt boken</h4>
+        <div class="balance">
+          <div class="bal-col con">
+            <h4>Ras- och religiös omgruppering</h4>
+            <ul>
+              <li>Partierna har alltmer sorterat sig efter identitet snarare än enbart ekonomiska intressen.</li>
+              <li>Detta gör kompromisser svårare, eftersom identitetsfrågor ofta upplevs som existentiella snarare än förhandlingsbara.</li>
+            </ul>
+          </div>
+          <div class="bal-col con">
+            <h4>Växande ekonomisk ojämlikhet</h4>
+            <ul>
+              <li>Förstärker känslan av att politiken handlar om allt-eller-inget snarare än delad framgång.</li>
+              <li>Boken menar att båda krafterna måste hanteras på djupet — inte bara genom valreformer.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- READING QUESTIONS -->
+    <section id="sec-readingq">
+      <h1>Läsfrågor: vad, varför, hur</h1>
+      <p class="lede">Tre frågor att ha med sig genom läsningen. Klicka på en fråga för att öppna en fördjupning i tre delar.</p>
+      <div id="rqList"></div>
+    </section>
+
+    <!-- REAL WORLD EXAMPLES -->
+    <section id="sec-examples">
+      <h1>Exempel från verkligheten</h1>
+      <p class="lede">Bokens ramverk blir tydligare med konkreta fall — några historiska och okontroversiella, andra fortfarande aktivt omdebatterade.</p>
+
+      <h2 style="margin-top:8px;">Lyckad gatekeeping</h2>
+      <p>Länder och partier som lyckades hålla auktoritära utmanare borta från makten genom att aktivt agera som demokratins grindvakter.</p>
+      <div class="cond-grid" id="exGatekeeping"></div>
+
+      <h2 style="margin-top:34px;">Demokratisk tillbakagång genom "tusen snitt"</h2>
+      <p>Fall där folkvalda ledare gradvis monterade ned oberoende institutioner samtidigt som de fortsatte vinna val.</p>
+      <div id="exBacksliding"></div>
+
+      <h2 style="margin-top:34px;">Ett omdebatterat fall</h2>
+      <p>Bokens eget huvudexempel är också det mest omtvistade — det är värt att skilja mellan bokens tes och den bredare debatten om den.</p>
+      <div id="exDebated"></div>
+
+      <h2 style="margin-top:34px;">Historiska fall av normkollaps</h2>
+      <div id="exHistory"></div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="sec-dashboard">
+      <h1>Min framgång</h1>
+      <p class="lede">Din statistik sparas lokalt i webbläsaren, mellan besök.</p>
+      <div class="dash-grid">
+        <div class="dash-card"><div class="big" id="dashFcDone">0</div><div class="lbl">Begrepp markerade som klara</div></div>
+        <div class="dash-card"><div class="big" id="dashFcLater">0</div><div class="lbl">Sparade till repetition</div></div>
+        <div class="dash-card"><div class="big" id="dashQuizAnswered">0</div><div class="lbl">Quizfrågor besvarade totalt</div></div>
+        <div class="dash-card"><div class="big" id="dashQuizAcc">—</div><div class="lbl">Total träffsäkerhet</div></div>
+      </div>
+      <button class="reset-link" id="resetBtn">Nollställ all sparad progress</button>
+    </section>
+
+  </main>
+</div>
+<script>
+/* ============ DATA ============ */
+const flashcardsData = [
+ {t:"Ödesdigra allianser (Fateful Alliances)",cat:"Grundbegrepp",d:"När etablerade politiker, i jakten på makt eller röster, väljer att alliera sig med eller ge legitimitet åt en auktoritär utmanare — och därmed öppnar dörren till makten för någon som senare kan komma att montera ned demokratin. Boken visar hur detta hände med Hitler (Franz von Papen), Mussolini (kung Viktor Emanuel III) och Chávez (president Caldera)."},
+ {t:"Grindvakteri (Gatekeeping)",cat:"Grundbegrepp",d:"De etablerade partiernas och institutionernas roll som filter mot auktoritära krafter — genom att hålla dem borta från nomineringar, makt och legitimitet innan de blir starka nog att hota demokratin själv."},
+ {t:"Litmus-testet för auktoritärt beteende",cat:"Grundbegrepp",d:"Levitsky och Ziblatts fyra beteendemässiga varningstecken, byggda vidare på Juan Linz arbete, för att identifiera en auktoritär politiker innan hen kommer till makten — även om personen aldrig öppet kallar sig antidemokratisk."},
+ {t:"Varningstecken 1: Avvisar demokratins spelregler",cat:"Varningstecken",d:"Vägrar acceptera valresultat, uppmuntrar till kuppförsök eller uppror, eller ifrågasätter grundlagens legitimitet."},
+ {t:"Varningstecken 2: Förnekar motståndares legitimitet",cat:"Varningstecken",d:"Beskriver politiska rivaler som undergrävande, förrädare eller ett existentiellt hot mot nationen, snarare än som legitima meningsmotståndare."},
+ {t:"Varningstecken 3: Tolererar eller uppmuntrar våld",cat:"Varningstecken",d:"Har kopplingar till väpnade grupper, uppmuntrar (eller vägrar tydligt fördöma) våld från sina anhängare, eller hyllar politiskt våld — historiskt eller på annat håll."},
+ {t:"Varningstecken 4: Vill inskränka medborgerliga fri- och rättigheter",cat:"Varningstecken",d:"Stödjer lagar som begränsar yttrandefrihet, press eller mötesfrihet, eller hotar med rättsliga eller andra repressalier mot kritiker och media."},
+ {t:"Populism",cat:"Grundbegrepp",d:"En politisk stil där en ledare hävdar sig representera 'folkets sanna vilja' mot en korrupt elit. Enligt boken testar populistiska utmanare ofta positivt på litmus-testet, eftersom de redan från start avfärdar etablerade institutioners legitimitet."},
+ {t:"Distansering (Distancing)",cat:"Strategier",d:"Nancy Bermeos begrepp för de strategier etablerade partier använder för att isolera och besegra extremister: hålla dem borta från valsedlar, rensa ut dem i de egna leden, undvika allianser med dem, och aktivt samarbeta med rivaler för att stoppa dem."},
+ {t:"Ömsesidig tolerans (Mutual toleration)",cat:"Normer",d:"Normen att acceptera sina politiska motståndare som legitima, patriotiska medborgare med lika rätt att tävla om och inneha makten — även om man starkt ogillar deras idéer. En av demokratins två grundläggande, oskrivna spelregler enligt boken."},
+ {t:"Institutionell återhållsamhet (Forbearance)",cat:"Normer",d:"Normen att avstå från att utnyttja sina lagliga befogenheter fullt ut, även när det är tekniskt tillåtet, eftersom det skulle skada systemets anda. Demokratins andra grundläggande, oskrivna spelregel."},
+ {t:"Konstitutionell hardball",cat:"Normer",d:"Juristen Mark Tushnets begrepp för när politiker spelar efter reglernas bokstav men helt struntar i deras anda, i syfte att permanent besegra sina motståndare — snarare än att värna själva det demokratiska spelet."},
+ {t:"Demokratins skyddsräcken (Guardrails)",cat:"Normer",d:"Boken beskriver ömsesidig tolerans och institutionell återhållsamhet som demokratins 'mjuka skyddsräcken' — osynliga normer som håller den politiska konkurrensen innanför säkra gränser, ungefär som de oskrivna reglerna i en pickup-basketmatch."},
+ {t:"Kapa domarna (Capturing the referees)",cat:"Strategier",d:"Det första steget en blivande auktoritär ofta tar när hen väl vunnit makten: att fylla domstolar, valmyndigheter och andra oberoende kontrollorgan med lojalister, så att de slutar fungera som en broms på makten."},
+ {t:"Sidoställa motståndare (Sidelining the opposition)",cat:"Strategier",d:"Det andra steget: att tysta eller köpa lojalitet från nyckelaktörer som media, näringsliv och kritiska röster — ofta genom juridiska påtryckningar, skattemyndigheter eller ekonomiska hot snarare än öppet våld."},
+ {t:"Skriva om spelreglerna (Rewriting the rules)",cat:"Strategier",d:"Det tredje steget: att ändra vallagar, valkretsindelning (gerrymandering) eller grundlagen själv för att systematiskt missgynna oppositionen och permanenta den egna maktens fortlevnad."},
+ {t:"Normerosion",cat:"Normer",d:"Den gradvisa urholkningen av ömsesidig tolerans och institutionell återhållsamhet, som boken menar ofta föregår — och möjliggör — mer öppna former av demokratisk tillbakagång."},
+ {t:"Polarisering",cat:"Grundbegrepp",d:"Ökande avstånd och misstro mellan politiska läger, som gör det svårare att upprätthålla normerna om ömsesidig tolerans — särskilt när den följer djupare sociala skiljelinjer som ras, religion eller ekonomisk ojämlikhet."},
+ {t:"Självkupp (Autogolpe)",cat:"Grundbegrepp",d:"När en demokratiskt vald ledare själv upplöser eller kringgår andra maktcentra (parlament, domstolar) för att permanenta sin egen makt — som Alberto Fujimori i Peru 1992."},
+ {t:"Död genom tusen snitt",cat:"Grundbegrepp",d:"Boken menar att moderna demokratier sällan dör genom en enda dramatisk kupp, utan genom en lång rad små, var för sig lagliga steg som tillsammans urholkar systemet — vilket gör tillbakagången svår att upptäcka innan det är för sent."},
+ {t:"Den stora republikanska abdikationen",cat:"Grundbegrepp",d:"Bokens beskrivning av hur ledande republikaner, trots att många kände oro inför Donald Trumps kandidatur 2016, till slut valde att stödja eller tolerera honom snarare än att agera som grindvakter."},
+ {t:"Upplösningen (The Unraveling)",cat:"Grundbegrepp",d:"Bokens beskrivning av hur ömsesidig tolerans och institutionell återhållsamhet gradvis urholkats i amerikansk politik under årtionden, bland annat genom kongressens ökade polarisering sedan ungefär 1990-talet — långt innan 2016."},
+ {t:"Statusångest (Status anxiety)",cat:"Grundbegrepp",d:"Historikern Richard Hofstadters begrepp, som boken lyfter fram, för en överhettad och misstänksam politisk stil som uppstår när en grupp upplever att dess sociala status och identitet är existentiellt hotad."},
+ {t:"Att rädda demokratin",cat:"Grundbegrepp",d:"Bokens avslutande argument: det krävs mer än institutioner för att skydda demokratin. Medborgare och politiker måste aktivt återuppbygga normerna om ömsesidig tolerans och återhållsamhet, samtidigt som de djupare orsakerna till polarisering — som ojämlikhet och identitetskonflikt — hanteras."},
+];
+
+const questionsData = [
+ // A. Historiska auktoritära uppgångar
+ {topic:"Historiska auktoritära uppgångar",q:"Vad menar Levitsky och Ziblatt med \"ödesdigra allianser\"?",a:["När etablerade politiker allierar sig med eller ger legitimitet åt en auktoritär utmanare för egen vinnings skull","Militära allianser mellan diktaturer","Handelsavtal mellan odemokratiska stater","Valallianser mellan två demokratiska partier"],c:0,e:"Boken visar hur just sådana allianser — inte folkligt stöd — gav både Hitler, Mussolini och Chávez vägen till makten."},
+ {topic:"Historiska auktoritära uppgångar",q:"Vem övertygade president Hindenburg att utse Hitler till rikskansler 1933?",a:["Franz von Papen","Otto von Bismarck","Kejsar Wilhelm II","Erich Ludendorff"],c:0,e:"von Papen trodde han kunde kontrollera och använda Hitler för egna syften — ett ödesdigert misstag."},
+ {topic:"Historiska auktoritära uppgångar",q:"Vilken italiensk monark utsåg Mussolini till premiärminister 1922 trots att fascisterna saknade majoritet?",a:["Kung Viktor Emanuel III","Kung Umberto I","Påven Pius XI","Premiärminister Giolitti"],c:0,e:"Kungen valde att utse Mussolini snarare än att slå ned fascisternas marsch mot Rom med militärmakt."},
+ {topic:"Historiska auktoritära uppgångar",q:"Vilken president släppte Hugo Chávez fri från fängelse, vilket öppnade vägen till hans presidentkandidatur?",a:["Rafael Caldera","Carlos Andrés Pérez","Nicolás Maduro","Símon Bolívar"],c:0,e:"Caldera trodde Chávez var en övergående fluga — istället blev frigivningen språngbrädan till presidentposten fyra år senare."},
+ {topic:"Historiska auktoritära uppgångar",q:"Hade en majoritet av tyska väljare stöd för nazisterna innan Hitler kom till makten, enligt boken?",a:["Nej — mindre än 2 % var partimedlemmar och nazisterna nådde aldrig majoritet i fria val","Ja, över 60 % röstade på NSDAP redan 1928","Ja, i en jordskredsseger 1930","Det går inte att veta"],c:0,e:"Boken betonar att demokratiskt sammanbrott sällan beror på att \"folket\" vill ha en diktator — det handlar om eliters agerande."},
+ {topic:"Historiska auktoritära uppgångar",q:"Vilka två länder lyfts fram som exempel på lyckad gatekeeping mot högerextremism under mellankrigstiden?",a:["Belgien och Finland","Spanien och Portugal","Sverige och Norge","Frankrike och Nederländerna"],c:0,e:"I båda länderna valde etablerade partier att aktivt isolera extremistpartier istället för att alliera sig med dem."},
+ {topic:"Historiska auktoritära uppgångar",q:"Vad kallar statsvetaren Nancy Bermeo de strategier etablerade partier använder för att isolera extremister?",a:["Distansering","Appeasement","Konsociationalism","Kohabitation"],c:0,e:"Distansering innebär bland annat att hålla extremister borta från valsedlar och undvika allianser med dem."},
+
+ // B. Gatekeeping i USA
+ {topic:"Gatekeeping i USA",q:"Vilken roman refereras till i bokens kapitel om gatekeeping i Amerika, med Charles Lindbergh som fiktiv president?",a:["Philip Roths \"The Plot Against America\"","George Orwells \"1984\"","Sinclair Lewis \"It Can\'t Happen Here\"","Margaret Atwoods \"The Handmaid\'s Tale\""],c:0,e:"Roth skrev en alternativ historia där Lindbergh, en Hitlersympatisör, blir amerikansk president 1940."},
+ {topic:"Gatekeeping i USA",q:"Fram till vilket år menar boken att både demokrater och republikaner lyckats hålla tydligt auktoritära figurer borta från sina partiers toppositioner?",a:["2016","1968","2000","1980"],c:0,e:"Författarna menar att 2016 markerade ett brott mot decennier av framgångsrik gatekeeping i båda partierna."},
+ {topic:"Gatekeeping i USA",q:"Vilket svenskt parti uteslöt sin egen ungdomsorganisation 1933 efter att den blivit alltmer nazivänlig?",a:["Allmänna valmansförbundet (dagens Moderaterna)","Socialdemokraterna","Bondeförbundet","Frisinnade folkpartiet"],c:0,e:"Uteslutningen kostade partiet röster men höll extremister borta från inflytande i partiet."},
+ {topic:"Gatekeeping i USA",q:"Vad menar boken är den avgörande faktorn för om en demokrati klarar att hålla demagoger borta — väljarnas goda omdöme eller partiernas agerande?",a:["Partiernas agerande som grindvakter","Väljarnas goda omdöme","Grundlagens utformning","Landets ekonomiska tillväxt"],c:0,e:"Boken avfärdar tanken att \"folket\" automatiskt skyddar demokratin — det är partieliters val som avgör."},
+ {topic:"Gatekeeping i USA",q:"Vilken österrikisk kandidat besegrades i presidentvalet 2016 sedan flera ÖVP-ledare öppet stödde motkandidaten?",a:["Norbert Hofer (Frihetspartiet)","Sebastian Kurz","Heinz-Christian Strache","Alexander Van der Bellen"],c:0,e:"Van der Bellen vann efter att konservativa ÖVP-politiker valde att stödja honom snarare än sin ideologiskt närmare släkting Hofer."},
+ {topic:"Gatekeeping i USA",q:"Vad är en vanlig retorisk strategi hos populistiska utmanare, enligt boken?",a:["Att hävda att de representerar \"folkets sanna vilja\" mot en korrupt elit","Att betona vikten av oberoende domstolar","Att alltid stödja etablerade institutioner","Att undvika all mediakontakt"],c:0,e:"Den retoriken gör att populister ofta redan från start avfärdar existerande institutioners legitimitet."},
+
+ // C. Republikanernas abdikation
+ {topic:"Republikanernas abdikation",q:"Vad syftar bokens kapitelrubrik \"Den stora republikanska abdikationen\" på?",a:["Att ledande republikaner valde att stödja eller acceptera Trump som kandidat 2016 trots oro","Att republikanerna förlorade kongressvalet 2016","Att en republikansk president avgick i förtid","Att partiet upplöstes"],c:0,e:"Boken menar att många republikanska ledare kände oro men ändå valde partilojalitet framför att agera grindvakter."},
+ {topic:"Republikanernas abdikation",q:"Enligt boken, testade Trumps retorik under 2016 års kampanj positivt på flera av de fyra varningstecknen?",a:["Ja, bland annat genom att ifrågasätta valresultatets legitimitet i förväg","Nej, han testade inte positivt på något","Bara på varningstecknet om våld","Endast enligt hans motståndare, inte enligt författarna"],c:0,e:"Författarna pekar bland annat på uttalanden om att inte nödvändigtvis acceptera valresultatet."},
+ {topic:"Republikanernas abdikation",q:"Vilket tidigare parti föreslår boken som ett historiskt exempel på en lyckad \"återgrundning\" av ett konservativt parti efter en auktoritär period?",a:["Västtysklands Kristdemokratiska union (CDU) efter andra världskriget","Italiens Fascistparti efter kriget","Japans Liberaldemokratiska parti","Frankrikes Gaullistparti"],c:0,e:"CDU byggdes upp som ett demokratiskt, moderat konservativt parti ur resterna av en misskrediterad högertradition."},
+ {topic:"Republikanernas abdikation",q:"Vad beskriver boken som en starkt bidragande orsak till att republikanska politiker sällan bröt med Trump-linjen?",a:["Påtryckningar från högerinriktade medier som Fox News och radiopratare","Brist på finansiering","Interna partival vartannat år","Krav från fackföreningar"],c:0,e:"Boken ger exempel på hur republikaner som avvek bestraffades hårt av konservativa mediepersonligheter."},
+ {topic:"Republikanernas abdikation",q:"Vilken tidigare senator beskrivs i boken varna för en \"sockerrus av populism, nativism och demagogi\"?",a:["Jeff Flake","John McCain","Mitt Romney","Ted Cruz"],c:0,e:"Flake är en av de republikaner boken lyfter fram som kritiska röster inom det egna partiet."},
+ {topic:"Republikanernas abdikation",q:"Enligt boken, vilken rörelse bidrog till att flytta det republikanska partiet mot en mer konfrontatorisk, \"antisystem\"-liknande hållning redan innan 2016?",a:["Tea Party-rörelsen","Progressiva rörelsen","Occupy Wall Street","New Deal-koalitionen"],c:0,e:"Boken kopplar Tea Party-erans obstruktionism till en tidigare fas av normerosion inom partiet."},
+
+ // D. Att undergräva demokratin inifrån
+ {topic:"Att undergräva demokratin inifrån",q:"Vilket är det första av de tre steg boken beskriver att blivande auktoritärer ofta tar efter att ha vunnit makten?",a:["Att kapa domarna och andra oberoende kontrollorgan","Att skriva om grundlagen helt","Att avskaffa val permanent","Att förbjuda alla oppositionspartier"],c:0,e:"Genom att fylla domstolar och valmyndigheter med lojalister slutar de fungera som en broms på makten."},
+ {topic:"Att undergräva demokratin inifrån",q:"Vad innebär strategin att \"sidoställa motståndare\"?",a:["Att tysta kritiska röster i media och näringsliv, ofta genom juridiska eller ekonomiska påtryckningar","Att fysiskt fängsla all opposition omedelbart","Att förhandla fram en koalitionsregering","Att hålla nyval varje år"],c:0,e:"Metoden är sällan öppet våldsam, utan bygger på subtilare påtryckningar — skattegranskningar, förtal, ekonomiska hot."},
+ {topic:"Att undergräva demokratin inifrån",q:"Vad innebär \"att skriva om spelreglerna\" som en auktoritär strategi?",a:["Att ändra vallagar eller valkretsindelning för att systematiskt missgynna oppositionen","Att införa fler folkomröstningar","Att korta ner mandatperioderna","Att stärka domstolarnas oberoende"],c:0,e:"Detta kan inkludera gerrymandering eller grundlagsändringar som permanentar den sittande maktens fördel."},
+ {topic:"Att undergräva demokratin inifrån",q:"Vilket peruanskt exempel på \"självkupp\" (autogolpe) nämns i boken?",a:["Alberto Fujimoris upplösning av kongressen 1992","Juan Peróns statskupp i Argentina","Augusto Pinochets kupp i Chile 1973","Getúlio Vargas i Brasilien"],c:0,e:"En självkupp innebär att en redan vald ledare själv upplöser andra maktcentra för att permanenta sin egen makt."},
+ {topic:"Att undergräva demokratin inifrån",q:"Vad menar boken med \"död genom tusen snitt\"?",a:["Att demokratier oftast dör genom många små, var för sig lagliga steg snarare än en enda dramatisk kupp","Att demokratier bara kan dö genom våldsamma revolutioner","Att ekonomisk kris alltid föregår demokratisk kollaps","Att internationella sanktioner är den vanligaste dödsorsaken"],c:0,e:"Detta gör det svårare att upptäcka tillbakagången i tid, eftersom varje enskilt steg kan verka litet och tekniskt lagligt."},
+ {topic:"Att undergräva demokratin inifrån",q:"Vilket land används ofta i boken som exempel på hur en vald ledare gradvis kapade domstolar och medier utan en enda dramatisk kupp?",a:["Venezuela under Hugo Chávez","Sydkorea","Indien","Kanada"],c:0,e:"Chávez vann val efter val samtidigt som han steg för steg monterade ned oberoende institutioner."},
+ {topic:"Att undergräva demokratin inifrån",q:"Hur beskriver boken mediekontrollen under Alberto Fujimori i Peru?",a:["Regeringen skaffade sig direkt kontroll över en tv-kanals nyhetsinnehåll","Fujimori stängde alla tidningar omedelbart","Han förbjöd internet helt","Han lät pressen vara helt fri under hela sin tid vid makten"],c:0,e:"Boken beskriver hur regeringstjänstemän i praktiken planerade kvällsnyheterna på en kontrollerad kanal."},
+
+ // E. Demokratins skyddsräcken
+ {topic:"Demokratins skyddsräcken",q:"Vilka är de två normer boken pekar ut som demokratins viktigaste \"mjuka skyddsräcken\"?",a:["Ömsesidig tolerans och institutionell återhållsamhet","Yttrandefrihet och tryckfrihet","Maktdelning och federalism","Allmän rösträtt och hemliga val"],c:0,e:"Dessa oskrivna normer kompletterar de skrivna lagarna och håller den politiska konkurrensen inom säkra gränser."},
+ {topic:"Demokratins skyddsräcken",q:"Vad innebär \"ömsesidig tolerans\"?",a:["Att acceptera sina politiska motståndare som legitima, även om man starkt ogillar deras idéer","Att alltid kompromissa i sakfrågor","Att aldrig kritisera regeringen offentligt","Att böja sig för majoritetens vilja i alla frågor"],c:0,e:"Det handlar om att se rivaler som legitima medtävlare om makten, inte som fiender eller förrädare."},
+ {topic:"Demokratins skyddsräcken",q:"Vad innebär \"institutionell återhållsamhet\" (forbearance)?",a:["Att avstå från att utnyttja sina lagliga befogenheter fullt ut, även när det är tekniskt tillåtet","Att aldrig använda sin rösträtt","Att alltid följa domstolsbeslut utan undantag","Att avstå från att ställa upp i val"],c:0,e:"Boken exemplifierar detta med presidenters frivilliga tvåmandatperiodsnorm i USA, innan den blev lag 1951."},
+ {topic:"Demokratins skyddsräcken",q:"Vem satte det historiska prejudikatet för tvåmandatperiodsnormen som amerikanska presidenter följde i över 150 år innan den blev lag?",a:["George Washington","Thomas Jefferson","Abraham Lincoln","Franklin D. Roosevelt"],c:0,e:"Washingtons frivilliga avgång 1797 satte normen — som senare bröts av just Roosevelt, vilket ledde till det formella grundlagstillägget 1951."},
+ {topic:"Demokratins skyddsräcken",q:"Vad kallar juristen Mark Tushnet det när politiker spelar efter reglernas bokstav men helt struntar i deras anda?",a:["Konstitutionell hardball","Filibuster","Gerrymandering","Judicial review"],c:0,e:"Exempel inkluderar aggressiv omritning av valkretsar eller att blockera domstolsutnämningar av rent partitaktiska skäl."},
+ {topic:"Demokratins skyddsräcken",q:"Vilket amerikanskt lagstiftande verktyg lyfts fram som starkt beroende av återhållsamhetsnormer, eftersom det historiskt saknade formella begränsningar?",a:["Filibustern i senaten","Vetorätten","Riksrättsprocessen (impeachment)","Electoral College"],c:0,e:"Före 1917 kunde vilken senator som helst blockera en omröstning genom att förlänga debatten i det oändliga."},
+ {topic:"Demokratins skyddsräcken",q:"Vad hände i Chile under Salvador Allendes presidentskap, enligt boken, när ömsesidig tolerans kollapsade mellan vänster och höger?",a:["Båda sidor började se varandra som existentiella fiender snarare än legitima politiska motståndare, vilket banade väg för kuppen 1973","Partierna gick samman i en stor koalitionsregering","Val ställdes in helt","Inget av ovanstående — Chile hade inga spänningar"],c:0,e:"Den ökande ömsesidiga misstron gjorde kompromisser omöjliga och urholkade demokratins normer långt innan militärkuppen."},
+
+ // F. Upplösningen av normer i USA
+ {topic:"Upplösningen av normer i USA",q:"Sedan ungefär vilket decennium menar boken att polariseringen i den amerikanska kongressen börjat öka markant?",a:["1990-talet","1950-talet","2010-talet","1970-talet"],c:0,e:"Boken spårar en gradvis upptrappning av partipolitisk fientlighet redan från 1990-talet, långt före 2016."},
+ {topic:"Upplösningen av normer i USA",q:"Vilket texanskt omritningsfall från 2003 lyfts fram som ett exempel på konstitutionell hardball?",a:["Tom DeLays omritning av kongressdistrikt i Texas","Kaliforniens Proposition 13","Floridas rösträkning år 2000","New Yorks distriktsreform 1990"],c:0,e:"Omritningen beskrevs av bedömare som en av de mest partiska valkretskartorna i modern amerikansk historia."},
+ {topic:"Upplösningen av normer i USA",q:"Vilken rörelse inom republikanerna beskrivs ha drivit på en mer konfrontatorisk hållning gentemot president Obama?",a:["Tea Party-rörelsen","Blue Dog-demokraterna","New Deal-koalitionen","Dixiecrats"],c:0,e:"Flera Tea Party-anhängare beskrev enligt boken Obama som en diktator eller icke-amerikan."},
+ {topic:"Upplösningen av normer i USA",q:"Vilket begrepp myntade historikern Richard Hofstadter för en överhettad, misstänksam politisk stil som uppstår när en grupp känner sin status hotad?",a:["\"Den paranoida stilen\" / statusångest","\"Death spiral\"","\"Silent majority\"","\"Culture war\""],c:0,e:"Boken menar att Hofstadters essä från 1964 blivit mer relevant än någonsin i dagens polariserade USA."},
+ {topic:"Upplösningen av normer i USA",q:"Enligt boken, vilka två sociala förändringar ligger bakom en stor del av dagens amerikanska polarisering?",a:["Ras- och religiös omgruppering samt växande ekonomisk ojämlikhet","Urbanisering och avfolkning av landsbygden","Immigration från Europa","Teknologisk arbetslöshet"],c:0,e:"Författarna menar att dessa djupare sociala klyftor gör polariseringen svårare att lösa med enbart institutionella reformer."},
+ {topic:"Upplösningen av normer i USA",q:"Vad var enligt boken ovanligt med hur president Trump hanterade sanningsenlighet, jämfört med tidigare presidenter?",a:["Omfattningen och regelbundenheten av offentliga osanningar var utan motstycke","Han var den förste presidenten att någonsin ha sagt en osanning offentligt","Han vägrade helt att kommentera politiska frågor","Han talade uteslutande genom skriftliga uttalanden"],c:0,e:"PolitiFact klassade en stor andel av hans offentliga uttalanden under kampanjen som helt eller delvis falska."},
+
+ // G. Trump mot skyddsräckena
+ {topic:"Trump mot skyddsräckena",q:"Vilket historiskt ovanligt steg tog Trump enligt boken redan innan 2016 års val hölls?",a:["Att offentligt ifrågasätta valresultatets legitimitet i förväg","Att vägra debattera sina motståndare","Att avstå helt från att kampanja","Att stödja sin motståndares kampanj"],c:0,e:"Ingen större amerikansk politiker på över hundra år hade tidigare ifrågasatt valprocessens integritet i förväg på det sättet."},
+ {topic:"Trump mot skyddsräckena",q:"Vilken mexikansk parallell nämner boken när det gäller konsekvenserna av obekräftade valfuskpåståenden?",a:["Andrés Manuel López Obradors påståenden om valfusk 2006 minskade allmänhetens förtroende för valsystemet","Mexikos val ställdes in helt 2006","Mexiko avskaffade sitt valsystem","Ingen effekt alls kunde mätas"],c:0,e:"En efterföljande opinionsundersökning visade att en stor andel mexikaner trodde att valfusk kunde förekomma."},
+ {topic:"Trump mot skyddsräckena",q:"Vad är enligt boken en av de mest uppmärksammade formerna av normbrytande beteende hos president Trump?",a:["Regelbundna, dokumenterade osanningar i offentliga uttalanden","Att alltid följa etablerade presskonvenanser","Att undvika sociala medier helt","Att stödja domstolarnas oberoende ovillkorligen"],c:0,e:"Boken beskriver detta som ett tydligt brott mot en tidigare näst intill okontroversiell norm om presidentens sanningsenlighet."},
+ {topic:"Trump mot skyddsräckena",q:"Enligt boken, vilka typer av institutioner riskerar att bli mål när en president utövar konstitutionell hardball mot domstolsväsendet?",a:["Domstolsutnämningar och tillsynsmyndigheter","Enbart lokala skolstyrelser","Idrottsförbund","Privata företag utan koppling till staten"],c:0,e:"Boken diskuterar hur påtryckningar mot domarutnämningar kan urholka domstolarnas oberoende över tid."},
+ {topic:"Trump mot skyddsräckena",q:"Vad menar boken med att skyddsräckena \"fortfarande fanns kvar, men var svagare än på hundra år\" inför Trumps presidentskap?",a:["Att normerosionen redan pågått länge innan 2016, vilket gjorde systemet sårbart","Att det bokstavligen inte fanns några lagar kvar","Att USA formellt upphörde vara en demokrati 2016","Att inga institutioner alls fungerade längre"],c:0,e:"Boken understryker att sammanbrott sällan sker plötsligt, utan är resultatet av en längre urholkningsprocess."},
+ {topic:"Trump mot skyddsräckena",q:"Enligt boken, hur reagerade delar av det politiska systemet på normbrott under Trumps tid som president?",a:["Med en blandning av motstånd från vissa institutioner och eftergivenhet från andra","Med total, enhällig kapitulation från alla institutioner","Med omedelbar riksrätt","Ingen reaktion alls förekom"],c:0,e:"Boken målar en bild av institutioner under påfrestning snarare än ett fullständigt sammanbrott."},
+
+ // H. Att rädda demokratin
+ {topic:"Att rädda demokratin",q:"Vad argumenterar boken för krävs, utöver institutioner, för att skydda demokratin på lång sikt?",a:["Att medborgare och politiker aktivt återuppbygger normerna om ömsesidig tolerans och återhållsamhet","Enbart fler skrivna lagar","En ny grundlag","Ett enda starkt ledarskap"],c:0,e:"Boken menar att skrivna regler aldrig räcker om inte de underliggande normerna respekteras av dem som har makten."},
+ {topic:"Att rädda demokratin",q:"Vilka två bakomliggande krafter menar boken att man bör åtgärda för att minska amerikansk polarisering på djupet?",a:["Ras- och religiös omgruppering samt ekonomisk ojämlikhet","Klimatförändringar och urbanisering","Immigration och globalisering enbart","Teknologisk utveckling"],c:0,e:"Författarna menar att ytliga valreformer inte räcker utan att dessa djupare orsaker måste hanteras."},
+ {topic:"Att rädda demokratin",q:"Vilket historiskt exempel lyfter boken fram som bevis på att ett konservativt parti framgångsrikt kan \"återgrundas\" i mer demokratisk riktning?",a:["Västtysklands kristdemokratiska union (CDU) efter andra världskriget","Sovjetunionens kommunistparti","Japans efterkrigstida militär","Frankrikes Vichyregering"],c:0,e:"CDU byggdes medvetet upp som ett brett, demokratiskt och moderat alternativ till Tysklands tidigare högertraditioner."},
+ {topic:"Att rädda demokratin",q:"Vilken inställning menar boken är mest konstruktiv för att hantera polarisering på kort sikt, i väntan på djupare reformer?",a:["Att lära sig samarbeta trots underliggande polarisering, snarare än att vänta på att den försvinner","Att helt undvika allt samarbete mellan partier","Att avskaffa val tillfälligt","Att koncentrera all makt till en instans"],c:0,e:"Boken är skeptisk till att enskilda valreformer snabbt kan lösa djupt rotad polarisering."},
+ {topic:"Att rädda demokratin",q:"Vad är enligt boken det yttersta ansvaret för att en demokrati ska överleva?",a:["Att både medborgare och deras valda ledare aktivt värnar de demokratiska spelreglerna, även när det är obekvämt","Att lämna allt ansvar åt domstolarna","Att förlita sig på internationella organisationer","Att låta marknadskrafterna reglera politiken"],c:0,e:"Boken avslutar med att betona att demokratins överlevnad aldrig är garanterad — den kräver aktivt underhåll."},
+];
+
+/* ============ CHART HELPERS (inline SVG, no external libs) ============ */
+function barChartSVG(cats, vals, opts={}){
+  const w=opts.width||560, h=opts.height||220;
+  const padL=40,padB=34,padT=16,padR=16;
+  const plotW=w-padL-padR, plotH=h-padT-padB;
+  const maxV=opts.max||100;
+  const gap=plotW/cats.length;
+  const barW=Math.min(gap*0.55, 70);
+  let grid="",bars="";
+  [0,25,50,75,100].forEach(g=>{
+    if(g>maxV) return;
+    const y=padT+plotH-(g/maxV)*plotH;
+    grid+=`<line x1="${padL}" y1="${y}" x2="${w-padR}" y2="${y}" stroke="var(--line)" stroke-width="1"/>`;
+    grid+=`<text x="${padL-8}" y="${y+4}" font-size="10" fill="var(--ink-soft)" text-anchor="end">${g}</text>`;
+  });
+  cats.forEach((c,i)=>{
+    const v=vals[i];
+    const bh=(v/maxV)*plotH;
+    const x=padL+i*gap+(gap-barW)/2;
+    const y=padT+plotH-bh;
+    bars+=`<rect x="${x}" y="${y}" width="${barW}" height="${bh}" fill="${opts.color||'var(--brass)'}" rx="2"/>`;
+    bars+=`<text x="${x+barW/2}" y="${padT+plotH+18}" font-size="10.5" fill="var(--ink-soft)" text-anchor="middle">${c}</text>`;
+    bars+=`<text x="${x+barW/2}" y="${y-6}" font-size="10.5" fill="var(--ink)" text-anchor="middle">${v}${opts.suffix||''}</text>`;
+  });
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;">
+    ${grid}
+    <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT+plotH}" stroke="var(--ink-soft)" stroke-width="1"/>
+    <line x1="${padL}" y1="${padT+plotH}" x2="${w-padR}" y2="${padT+plotH}" stroke="var(--ink-soft)" stroke-width="1"/>
+    ${bars}
+  </svg>`;
+}
+function lineChartSVG(labels, vals, opts={}){
+  const w=opts.width||560, h=opts.height||190;
+  const padL=40,padB=30,padT=16,padR=16;
+  const plotW=w-padL-padR, plotH=h-padT-padB;
+  const maxV=opts.max||100;
+  const stepX=labels.length>1 ? plotW/(labels.length-1) : 0;
+  let grid="",pts=[],dots="",labs="";
+  [0,25,50,75,100].forEach(g=>{
+    const y=padT+plotH-(g/maxV)*plotH;
+    grid+=`<line x1="${padL}" y1="${y}" x2="${w-padR}" y2="${y}" stroke="var(--line)" stroke-width="1"/>`;
+    grid+=`<text x="${padL-8}" y="${y+4}" font-size="10" fill="var(--ink-soft)" text-anchor="end">${g}</text>`;
+  });
+  labels.forEach((l,i)=>{
+    const x=padL+i*stepX;
+    const y=padT+plotH-(vals[i]/maxV)*plotH;
+    pts.push(x+","+y);
+    dots+=`<circle cx="${x}" cy="${y}" r="3.5" fill="${opts.color||'var(--bad)'}"/>`;
+    labs+=`<text x="${x}" y="${padT+plotH+18}" font-size="10" fill="var(--ink-soft)" text-anchor="middle">${l}</text>`;
+  });
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;">
+    ${grid}
+    <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT+plotH}" stroke="var(--ink-soft)" stroke-width="1"/>
+    <line x1="${padL}" y1="${padT+plotH}" x2="${w-padR}" y2="${padT+plotH}" stroke="var(--ink-soft)" stroke-width="1"/>
+    <polyline points="${pts.join(' ')}" fill="none" stroke="${opts.color||'var(--bad)'}" stroke-width="2.5"/>
+    ${dots}${labs}
+  </svg>`;
+}
+
+/* ============ STATE / STORAGE ============ */
+const STORE_KEY = "hddStudyApp_v1";
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return {fcStatus:{}, quizAnswered:0, quizCorrect:0};
+}
+function saveState(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+}
+let state = loadState();
+
+function updateSideStats(){
+  const done = Object.values(state.fcStatus).filter(v=>v==="done").length;
+  document.getElementById("statFcDone").textContent = done + "/" + flashcardsData.length;
+  document.getElementById("statQuizDone").textContent = state.quizAnswered;
+  document.getElementById("statAcc").textContent = state.quizAnswered ? Math.round(100*state.quizCorrect/state.quizAnswered)+"%" : "—";
+}
+
+/* ============ NAV ============ */
+function showSection(id){
+  document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
+  document.getElementById("sec-"+id).classList.add("active");
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active", b.dataset.section===id));
+  if(id==="dashboard") renderDashboard();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.getElementById("nav").addEventListener("click",e=>{
+  const btn = e.target.closest("button[data-section]");
+  if(btn) showSection(btn.dataset.section);
+});
+document.querySelectorAll(".home-nav button[data-goto]").forEach(b=>{
+  b.addEventListener("click",()=>showSection(b.dataset.goto));
+});
+
+/* ============ FLASHCARDS ============ */
+let fcFilter = "Alla";
+let fcQuery = "";
+function categories(){
+  return ["Alla", ...new Set(flashcardsData.map(f=>f.cat))];
+}
+function renderFcFilters(){
+  const wrap = document.getElementById("fcFilters");
+  wrap.innerHTML = "";
+  categories().forEach(cat=>{
+    const b = document.createElement("button");
+    b.className = "chip" + (cat===fcFilter ? " active":"");
+    b.textContent = cat;
+    b.addEventListener("click",()=>{fcFilter=cat; renderFcFilters(); renderFlashcards();});
+    wrap.appendChild(b);
+  });
+}
+function renderFlashcards(){
+  const grid = document.getElementById("fcGrid");
+  grid.innerHTML = "";
+  const q = fcQuery.trim().toLowerCase();
+  flashcardsData
+    .filter(f => fcFilter==="Alla" || f.cat===fcFilter)
+    .filter(f => !q || f.t.toLowerCase().includes(q) || f.d.toLowerCase().includes(q))
+    .forEach((f)=>{
+      const idx = flashcardsData.indexOf(f);
+      const status = state.fcStatus[idx];
+      const card = document.createElement("div");
+      card.className = "flashcard" + (status==="done" ? " mastered":"");
+      card.innerHTML = `
+        <div class="inner">
+          <div class="face front">
+            <div class="cat">${f.cat}</div>
+            <div class="term">${f.t}</div>
+            <div class="hint">Klicka för att vända</div>
+          </div>
+          <div class="face back">
+            <p>${f.d}</p>
+            <div class="fc-actions">
+              <button class="done">Klar</button>
+              <button class="later">Repetera senare</button>
+            </div>
+          </div>
+        </div>`;
+      card.addEventListener("click",(e)=>{
+        if(e.target.closest("button")) return;
+        card.classList.toggle("flipped");
+      });
+      card.querySelector(".done").addEventListener("click",(e)=>{
+        e.stopPropagation();
+        state.fcStatus[idx] = "done"; saveState(); updateSideStats(); renderFlashcards();
+      });
+      card.querySelector(".later").addEventListener("click",(e)=>{
+        e.stopPropagation();
+        state.fcStatus[idx] = "later"; saveState(); updateSideStats(); renderFlashcards();
+      });
+      grid.appendChild(card);
+    });
+}
+document.getElementById("fcSearch").addEventListener("input",e=>{
+  fcQuery = e.target.value; renderFlashcards();
+});
+
+/* ============ QUIZ ============ */
+let quizTopic = "Alla";
+let quizLen = 25;
+let quizQueue = [];
+let quizIndex = 0;
+let quizScore = 0;
+let answeredThis = false;
+let topicStats = {};
+
+function quizTopics(){ return ["Alla", ...new Set(questionsData.map(q=>q.topic))]; }
+function renderTopicPills(){
+  const wrap = document.getElementById("topicPills");
+  wrap.innerHTML = "";
+  quizTopics().forEach(t=>{
+    const b = document.createElement("button");
+    b.className = "pill" + (t===quizTopic ? " active":"");
+    b.textContent = t;
+    b.addEventListener("click",()=>{quizTopic=t; renderTopicPills();});
+    wrap.appendChild(b);
+  });
+}
+document.getElementById("lengthPills").addEventListener("click",e=>{
+  const b = e.target.closest("button[data-len]");
+  if(!b) return;
+  quizLen = b.dataset.len === "all" ? Infinity : parseInt(b.dataset.len,10);
+  document.querySelectorAll("#lengthPills .pill").forEach(p=>p.classList.remove("active"));
+  b.classList.add("active");
+});
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+document.getElementById("startQuizBtn").addEventListener("click",()=>{
+  let pool = questionsData;
+  if(quizTopic!=="Alla") pool = pool.filter(q=>q.topic===quizTopic);
+  quizQueue = shuffle(pool).slice(0, Math.min(quizLen, pool.length));
+  if(quizQueue.length===0){ alert("Inga frågor i det valda temat."); return; }
+  quizIndex = 0; quizScore = 0; topicStats = {};
+  document.getElementById("quizSetup").style.display="none";
+  document.getElementById("quizResult").style.display="none";
+  document.getElementById("quizPlay").style.display="block";
+  showQuestion(0);
+});
+
+function showQuestion(i){
+  answeredThis = false;
+  const q = quizQueue[i];
+  document.getElementById("qCounter").textContent = `Fråga ${i+1} av ${quizQueue.length}`;
+  document.getElementById("qScore").textContent = `Rätt: ${quizScore}`;
+  document.getElementById("quizFill").style.width = Math.round(100*i/quizQueue.length)+"%";
+  document.getElementById("qTopic").textContent = q.topic;
+  document.getElementById("qText").textContent = q.q;
+  const optsWrap = document.getElementById("qOpts");
+  optsWrap.innerHTML = "";
+  const order = q.a.map((text,idx)=>({text,idx}));
+  order.forEach(opt=>{
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.textContent = opt.text;
+    b.addEventListener("click",()=>checkAnswer(opt.idx, q, b));
+    optsWrap.appendChild(b);
+  });
+  document.getElementById("qFeedback").className = "feedback";
+  document.getElementById("qFeedback").textContent = "";
+  document.getElementById("nextBtn").classList.remove("show");
+}
+
+function checkAnswer(selectedIdx, q, btnEl){
+  if(answeredThis) return;
+  answeredThis = true;
+  state.quizAnswered++;
+  const correct = selectedIdx === q.c;
+  if(correct){ quizScore++; state.quizCorrect++; }
+  if(!topicStats[q.topic]) topicStats[q.topic] = {correct:0,total:0};
+  topicStats[q.topic].total++;
+  if(correct) topicStats[q.topic].correct++;
+  saveState(); updateSideStats();
+  document.querySelectorAll("#qOpts .opt").forEach(b=>{
+    b.classList.add("disabled");
+    const bIdx = q.a.indexOf(b.textContent);
+  });
+  const buttons = Array.from(document.querySelectorAll("#qOpts .opt"));
+  buttons.forEach(b=>{
+    if(b.textContent === q.a[q.c]) b.classList.add("correct");
+  });
+  if(!correct) btnEl.classList.add("incorrect");
+  const fb = document.getElementById("qFeedback");
+  fb.classList.add("show", correct ? "right":"wrong");
+  fb.textContent = (correct ? "Rätt! " : "Inte rätt. ") + q.e;
+  document.getElementById("qScore").textContent = `Rätt: ${quizScore}`;
+  document.getElementById("nextBtn").classList.add("show");
+}
+
+document.getElementById("nextBtn").addEventListener("click",()=>{
+  quizIndex++;
+  if(quizIndex >= quizQueue.length){
+    document.getElementById("quizFill").style.width = "100%";
+    document.getElementById("quizPlay").style.display="none";
+    document.getElementById("quizResult").style.display="block";
+    const pct = Math.round(100*quizScore/quizQueue.length);
+    document.getElementById("resultScore").textContent = quizScore + " / " + quizQueue.length;
+    let label = pct>=80 ? "Utmärkt — du behärskar materialet väl." : pct>=50 ? "Bra jobbat — repetera de teman du missade." : "Fortsätt öva — gå gärna tillbaka till flashcorten.";
+    document.getElementById("resultLabel").textContent = label + " (" + pct + "%)";
+    const topics = Object.keys(topicStats);
+    const chartWrap = document.getElementById("resultChartWrap");
+    if(topics.length > 1){
+      const shortLabels = topics.map(t=> t.length>16 ? t.slice(0,15)+"…" : t);
+      const pcts = topics.map(t=> Math.round(100*topicStats[t].correct/topicStats[t].total));
+      chartWrap.innerHTML = `<h3 style="text-align:center;">Resultat per tema</h3>` + barChartSVG(shortLabels, pcts, {height:200});
+    }else{
+      chartWrap.innerHTML = "";
+    }
+  }else{
+    showQuestion(quizIndex);
+  }
+});
+document.getElementById("retryBtn").addEventListener("click",()=>{
+  document.getElementById("quizResult").style.display="none";
+  document.getElementById("quizSetup").style.display="block";
+});
+
+
+/* ============ VISUALIZATIONS ============ */
+const litmusData = [
+ {n:"01",t:"Avvisar demokratins spelregler",e:"Vägrar acceptera valresultat, uppmuntrar till kuppförsök eller uppror, eller ifrågasätter grundlagens legitimitet."},
+ {n:"02",t:"Förnekar motståndares legitimitet",e:"Beskriver rivaler som undergrävande, förrädare eller ett existentiellt hot, snarare än som legitima meningsmotståndare."},
+ {n:"03",t:"Tolererar eller uppmuntrar våld",e:"Har kopplingar till väpnade grupper, eller vägrar tydligt fördöma våld från de egna anhängarna."},
+ {n:"04",t:"Vill inskränka fri- och rättigheter",e:"Stödjer lagar som begränsar yttrandefrihet eller press, eller hotar kritiker med rättsliga repressalier."},
+];
+function renderLitmus(){
+  const wrap = document.getElementById("litmusWheel");
+  wrap.innerHTML = "";
+  litmusData.forEach(c=>{
+    const div = document.createElement("div");
+    div.className = "crit-item";
+    div.innerHTML = `<div class="n">${c.n}</div><h4>${c.t}</h4><div class="exp">${c.e}</div>`;
+    div.addEventListener("click",()=>div.classList.toggle("open"));
+    wrap.appendChild(div);
+  });
+  document.getElementById("litmusChart").innerHTML = barChartSVG(
+    litmusData.map(c=>c.n), litmusData.map(()=>100), {height:150, suffix:""}
+  );
+}
+
+/* ---- Guardrails (road) diagram ---- */
+function railRoadSVG(mode){
+  if(mode==="broken"){
+    return `<svg viewBox="0 0 300 320">
+      <polygon points="90,300 210,300 175,20 125,20" fill="var(--parchment-dark)" stroke="var(--line)" stroke-width="1"/>
+      <line x1="150" y1="300" x2="150" y2="20" stroke="#fff" stroke-width="3" stroke-dasharray="10 10" opacity=".6"/>
+      <line x1="92" y1="120" x2="60" y2="150" stroke="var(--bad)" stroke-width="4"/>
+      <circle cx="55" cy="155" r="5" fill="var(--bad)"/>
+      <line x1="96" y1="180" x2="70" y2="210" stroke="var(--bad)" stroke-width="4"/>
+      <text x="30" y="100" font-size="11" fill="var(--bad)" font-weight="700">Ömsesidig tolerans</text>
+      <line x1="208" y1="120" x2="240" y2="150" stroke="var(--ink-soft)" stroke-width="4" stroke-dasharray="4 4"/>
+      <text x="215" y="100" font-size="11" fill="var(--ink-soft)" font-weight="700" text-anchor="end">Institutionell</text>
+      <text x="215" y="113" font-size="11" fill="var(--ink-soft)" font-weight="700" text-anchor="end">återhållsamhet</text>
+      <g transform="translate(190,190) rotate(35)">
+        <rect x="-22" y="-12" width="44" height="24" rx="4" fill="var(--bad)"/>
+        <circle cx="-13" cy="12" r="6" fill="var(--ink)"/>
+        <circle cx="13" cy="12" r="6" fill="var(--ink)"/>
+      </g>
+      <text x="150" y="30" font-size="15" fill="var(--bad)" font-weight="700" text-anchor="middle">UR KURS</text>
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 300 320">
+    <polygon points="90,300 210,300 175,20 125,20" fill="var(--parchment-dark)" stroke="var(--line)" stroke-width="1"/>
+    <line x1="150" y1="300" x2="150" y2="20" stroke="#fff" stroke-width="3" stroke-dasharray="10 10" opacity=".6"/>
+    <line x1="90" y1="300" x2="125" y2="20" stroke="var(--brass)" stroke-width="4"/>
+    ${[40,90,140,190,240,280].map(y=>`<line x1="${90+(300-y)/280*35}" y1="${y}" x2="${90+(300-y)/280*35}" y2="${y-14}" stroke="var(--ink)" stroke-width="3"/>`).join("")}
+    <line x1="210" y1="300" x2="175" y2="20" stroke="var(--brass)" stroke-width="4"/>
+    ${[40,90,140,190,240,280].map(y=>`<line x1="${210-(300-y)/280*35}" y1="${y}" x2="${210-(300-y)/280*35}" y2="${y-14}" stroke="var(--ink)" stroke-width="3"/>`).join("")}
+    <text x="55" y="180" font-size="11" fill="var(--brass)" font-weight="700" text-anchor="middle" transform="rotate(-8 55 180)">Ömsesidig</text>
+    <text x="55" y="193" font-size="11" fill="var(--brass)" font-weight="700" text-anchor="middle" transform="rotate(-8 55 193)">tolerans</text>
+    <text x="248" y="180" font-size="10.5" fill="var(--brass)" font-weight="700" text-anchor="middle" transform="rotate(8 248 180)">Institutionell</text>
+    <text x="248" y="193" font-size="10.5" fill="var(--brass)" font-weight="700" text-anchor="middle" transform="rotate(8 248 193)">återhållsamhet</text>
+    <g transform="translate(150,210)">
+      <rect x="-22" y="-12" width="44" height="24" rx="4" fill="var(--good)"/>
+      <circle cx="-13" cy="12" r="6" fill="var(--ink)"/>
+      <circle cx="13" cy="12" r="6" fill="var(--ink)"/>
+    </g>
+  </svg>`;
+}
+function renderRail(mode){
+  document.getElementById("railStage").innerHTML = railRoadSVG(mode);
+  document.getElementById("railCaption").textContent = mode==="broken"
+    ? "När normerna slits ned — politiker slutar se varandra som legitima rivaler, eller börjar utnyttja sina befogenheter till max — förlorar systemet sina skyddsräcken, och den politiska konkurrensen riskerar att köra av vägen."
+    : "Så länge båda skyddsräckena är intakta håller den politiska konkurrensen sig på vägen, även genom skarpa kurvor (hård, men rättvis, politisk strid).";
+}
+document.getElementById("railToggle").addEventListener("click",e=>{
+  const b = e.target.closest("button[data-rail]");
+  if(!b) return;
+  document.querySelectorAll("#railToggle .pill").forEach(p=>p.classList.remove("active"));
+  b.classList.add("active");
+  renderRail(b.dataset.rail);
+});
+
+/* ---- Three steps to capture a democracy ---- */
+const stepsData = [
+ {n:"1",t:"Kapa domarna",e:"Fyll domstolar, valmyndigheter och andra oberoende kontrollorgan med lojalister, så att de slutar bromsa maktutövningen. Exempel: Chávez i Venezuela, Fujimori i Peru."},
+ {n:"2",t:"Sidoställ motståndare",e:"Tysta eller köp lojalitet från media, näringsliv och kritiska röster — ofta genom juridiska eller ekonomiska påtryckningar snarare än öppet våld."},
+ {n:"3",t:"Skriv om spelreglerna",e:"Ändra vallagar, valkretsindelning eller grundlagen för att systematiskt missgynna oppositionen och permanenta den egna maktens fortlevnad."},
+];
+function renderSteps(){
+  const wrap = document.getElementById("stepsWheel");
+  wrap.innerHTML = "";
+  stepsData.forEach(c=>{
+    const div = document.createElement("div");
+    div.className = "crit-item";
+    div.innerHTML = `<div class="n">${c.n}</div><h4>${c.t}</h4><div class="exp">${c.e}</div>`;
+    div.addEventListener("click",()=>div.classList.toggle("open"));
+    wrap.appendChild(div);
+  });
+}
+
+/* ---- Timeline of historical cases ---- */
+const hddTimelineData = [
+ {y:"1922",t:"Italien — Mussolini",d:"Kung Viktor Emanuel III utser Mussolini till premiärminister trots att fascisterna saknar majoritet — en ödesdiger allians som öppnar vägen till enpartistyre."},
+ {y:"1933",t:"Tyskland — Hitler",d:"President Hindenburg utser Hitler till rikskansler efter påtryckningar från konservativa som Franz von Papen, som trodde de kunde kontrollera honom."},
+ {y:"1946–55",t:"Argentina — Perón",d:"Juan Perón använder sin kongressmajoritet för att avsätta domare och gradvis montera ned oberoende institutioner."},
+ {y:"1973",t:"Chile — militärkuppen",d:"Efter år av kollapsad ömsesidig tolerans mellan vänster och höger avsätts Salvador Allende i en våldsam militärkupp under general Pinochet."},
+ {y:"1992",t:"Peru — Fujimoris självkupp",d:"President Alberto Fujimori upplöser själv kongressen och tar sig oinskränkt makt — ett klassiskt exempel på autogolpe."},
+ {y:"1998–2013",t:"Venezuela — Chávez",d:"Hugo Chávez vinner val efter val samtidigt som han steg för steg kapar domstolar och medier — \"död genom tusen snitt\"."},
+ {y:"2010–",t:"Ungern — Orbán",d:"Viktor Orbáns Fidesz vinner två tredjedels majoritet och skriver om grundlagen, domstolsväsendet och medielandskapet i sin egen favör."},
+ {y:"2016–",t:"USA — normerosion under debatt",d:"Boken argumenterar att flera av dess varningssignaler blev synliga i amerikansk politik — en tolkning som fortfarande diskuteras aktivt bland forskare och bedömare."},
+];
+function renderHddTimeline(){
+  const wrap = document.getElementById("hddTimeline");
+  wrap.innerHTML = "";
+  hddTimelineData.forEach(t=>{
+    const div = document.createElement("div");
+    div.className = "tl-item";
+    div.innerHTML = `<div class="yr">${t.y}</div><h4>${t.t}</h4><p>${t.d}</p>`;
+    wrap.appendChild(div);
+  });
+}
+
+function renderPolChart(){
+  document.getElementById("polChart").innerHTML = lineChartSVG(
+    ["1950","1970","1990","2000","2010","2016"],
+    [20,25,40,55,70,85],
+    {height:190}
+  );
+}
+
+document.getElementById("vizTabs").addEventListener("click",e=>{
+  const b = e.target.closest("button[data-viz]");
+  if(!b) return;
+  document.querySelectorAll("#vizTabs .pill").forEach(p=>p.classList.remove("active"));
+  b.classList.add("active");
+  document.querySelectorAll(".viz-panel").forEach(p=>p.classList.remove("active"));
+  document.getElementById("viz-"+b.dataset.viz).classList.add("active");
+});
+
+/* ============ READING QUESTIONS ============ */
+const readingQuestionsData = [
+ {
+   q:"Kan en demokrati dö utan en enda kupp?",
+   vad:"Boken argumenterar att ja — de flesta demokratier idag dör inte genom en dramatisk militärkupp utan genom en lång rad små, tekniskt lagliga steg (\"död genom tusen snitt\") som gradvis urholkar systemet, samtidigt som valen fortsätter hållas.",
+   varfor:"Eftersom varje enskilt steg ofta är litet, tekniskt lagligt och kan försvaras med legitima argument (säkerhet, effektivitet, valreform), är det svårt för medborgare och institutioner att identifiera en tydlig tröskel att reagera på förrän det redan är för sent.",
+   hur:"Boken visar detta genom fall som Venezuela och Ungern, där folkvalda ledare steg för steg kapade domstolar, valmyndigheter och medier — samtidigt som de fortsatte vinna val och hävdade demokratisk legitimitet genom hela processen."
+ },
+ {
+   q:"Räcker skrivna lagar för att skydda demokratin?",
+   vad:"Nej, enligt boken — skrivna konstitutioner behöver kompletteras av oskrivna normer (ömsesidig tolerans och institutionell återhållsamhet) för att fungera i praktiken.",
+   varfor:"Lagar kan alltid tolkas, kringgås eller användas \"till max\" på sätt som är tekniskt lagliga men som ändå undergräver systemets syfte (konstitutionell hardball). Utan normer som håller tillbaka det beteendet blir de skrivna reglerna otillräckliga.",
+   hur:"Boken visar detta med exempel som filibustern i den amerikanska senaten och tvåmandatperiodsnormen för presidenter — båda byggde länge enbart på frivillig återhållsamhet, inte lag, tills den senare formaliserades 1951 efter att normen väl brutits."
+ },
+ {
+   q:"Var går gränsen mellan hård politik och konstitutionell hardball?",
+   vad:"Boken skiljer mellan normal, hård politisk kamp inom systemets ramar, och konstitutionell hardball — att utnyttja sina lagliga befogenheter fullt ut i syfte att permanent besegra motståndaren snarare än att bara vinna den aktuella striden.",
+   varfor:"Gränsen är viktig eftersom all politik innebär konflikt — men om varje seger används för att permanenta makten och utplåna oppositionens chanser att någonsin vinna tillbaka, upphör den demokratiska \"spelkaraktären\": att man kan förlora idag och vinna imorgon.",
+   hur:"Boken exemplifierar detta med Texas omritning av valkretsar 2003 — tekniskt laglig, men enligt bedömare utformad uttryckligen för att permanenta ett partis makt snarare än att bara vinna nästa val."
+ },
+];
+function renderReadingQuestions(){
+  const wrap = document.getElementById("rqList");
+  wrap.innerHTML = "";
+  readingQuestionsData.forEach(item=>{
+    const div = document.createElement("div");
+    div.className = "rq-item";
+    div.innerHTML = `
+      <button class="rq-head"><h3>${item.q}</h3><span class="arrow">›</span></button>
+      <div class="rq-body"><div class="rq-body-inner">
+        <div class="rq-block"><div class="lbl">Vad</div><p>${item.vad}</p></div>
+        <div class="rq-block"><div class="lbl">Varför</div><p>${item.varfor}</p></div>
+        <div class="rq-block"><div class="lbl">Hur</div><p>${item.hur}</p></div>
+      </div></div>`;
+    div.querySelector(".rq-head").addEventListener("click",()=>div.classList.toggle("open"));
+    wrap.appendChild(div);
+  });
+}
+
+/* ============ REAL-WORLD EXAMPLES ============ */
+const exGatekeepingData = [
+ {t:"Belgien 1936",w:82,d:"Trots att extremhögerpartier (Rex och VNV) fick nästan 20 % av rösterna vägrade det katolska partiets ledning alla allianser med dem och byggde istället en samlingsregering över blockgränserna för att hålla dem borta från makten."},
+ {t:"Finland 1930–31",w:78,d:"Den extremhögerinriktade Lapua-rörelsen isolerades och till slut förbjöds av regeringen, sedan dess våld och krav på att avskaffa kommunismens rösträtt gått för långt även för dess tidigare sympatisörer."},
+ {t:"Österrike 2016",w:75,d:"Ledande politiker från det konservativa ÖVP valde att offentligt stödja sin ideologiska motståndare, miljöpartisten Van der Bellen, för att hindra den högerextrema FPÖ-kandidaten Hofer från presidentposten."},
+ {t:"Sverige 1933 (AVF)",w:70,d:"Det konservativa Allmänna valmansförbundet uteslöt sin egen ungdomsorganisation efter att den blivit alltmer nazivänlig — och accepterade förlorade röster som priset för att hålla extremister borta från partiet."},
+];
+function renderExGatekeeping(){
+  const wrap = document.getElementById("exGatekeeping");
+  wrap.innerHTML = "";
+  exGatekeepingData.forEach(c=>{
+    const div = document.createElement("div");
+    div.className = "cond-card";
+    div.innerHTML = `<b>${c.t}</b><div class="w"><div style="width:${c.w}%"></div></div><p>${c.d}</p>`;
+    wrap.appendChild(div);
+  });
+}
+
+function renderExBacksliding(){
+  const wrap = document.getElementById("exBacksliding");
+  wrap.innerHTML = `
+    <div class="cond-grid">
+      <div class="cond-card"><b>Venezuela under Hugo Chávez (1998–2013)</b><div class="w"><div style="width:80%"></div></div><p>Chávez vann demokratiska val upprepade gånger samtidigt som han steg för steg fyllde Högsta domstolen med lojalister, försvagade oberoende medier och till slut styrde i praktiken utan reellt motstånd från andra maktcentra.</p></div>
+      <div class="cond-card"><b>Peru under Alberto Fujimori (1990–2000)</b><div class="w"><div style="width:70%"></div></div><p>Fujimori genomförde 1992 en självkupp (autogolpe): han upplöste själv kongressen och författningsdomstolen med militärens stöd, för att sedan skriva en ny grundlag som gynnade honom själv.</p></div>
+    </div>
+    <div style="margin-top:20px;">
+      <h4>Illustrerad trend: institutionellt oberoende i Venezuela</h4>
+      ${lineChartSVG(["1998","2002","2006","2010","2013"], [78,60,45,30,18], {height:180})}
+      <p class="chart-note">Förenklad, illustrativ trendlinje — inte exakta mätvärden från något specifikt index. Den faktiska, dokumenterade nedmonteringen av domstolarnas och mediernas oberoende under perioden är dock väl belagd i både boken och oberoende källor.</p>
+    </div>`;
+}
+
+function renderExDebated(){
+  const wrap = document.getElementById("exDebated");
+  wrap.innerHTML = `
+    <div class="debated-card">
+      <span class="badge">Bokens eget huvudexempel — aktivt omdebatterat</span>
+      <h4>USA under och efter Donald Trumps presidentskap</h4>
+      <p>Boken publicerades 2018 med den uttalade tesen att flera av dess varningssignaler — normbrytande retorik, ifrågasatt vallegitimitet, konstitutionell hardball — redan var synliga i amerikansk politik. Det gör USA till bokens eget centrala fallstudieobjekt, snarare än ett neutralt jämförelseland.</p>
+      <div class="split">
+        <div>
+          <div class="h">Argument som stödjer bokens tes</div>
+          Upprepade, obekräftade påståenden om massivt valfusk, konstitutionell hardball kring domstolsutnämningar, samt en dokumenterat hög andel osanna offentliga uttalanden, har av författarna och många andra statsvetare tolkats som tecken på normerosion.
+        </div>
+        <div>
+          <div class="h">Vanliga motargument</div>
+          Domstolar — inklusive domare utsedda av Trump själv — avvisade genomgående kraven på valfusk i brist på bevis, makten överlämnades till slut, och efterföljande val genomfördes och godkändes enligt sedvanlig ordning, vilket enligt vissa bedömare visar att skyddsräckena höll emot påfrestningen bättre än boken förutspådde.
+        </div>
+      </div>
+      <p style="margin-top:14px;">Poängen med att ta med fallet är inte att avgöra debatten åt er, utan att öva sig i att applicera bokens egna begrepp — normerosion, konstitutionell hardball, institutionell motståndskraft — på ett fall där bedömningen fortfarande är öppen och där boken själv är en part i debatten, inte en neutral utomstående observatör.</p>
+    </div>`;
+}
+
+const hddHistoryData = [
+ {t:"Chile — polariseringens kollaps (1970–1973)",yr:"1970–1973",d:"Under Salvador Allendes presidentskap eskalerade den ömsesidiga misstron mellan vänster och höger till den grad att båda sidor började se varandra som existentiella fiender snarare än legitima politiska motståndare. Kristdemokraternas ledare förklarade att målet var att \"inte låta Allende göra ett enda mål\" — en total vägran att samarbeta som gjorde en fredlig lösning omöjlig och slutade i militärkuppen 1973.",tie:"Kopplar till <b>ömsesidig tolerans</b> — visar vad som händer när normen kollapsar helt mellan två läger, även innan några institutioner formellt förändrats."},
+ {t:"Weimarrepublikens fall",yr:"1919–1933/34",d:"Weimarrepubliken grundades 1919 som en liberal, parlamentarisk demokrati. Konservativa politiker som Franz von Papen trodde de kunde använda och kontrollera Hitler genom att hjälpa honom till makten i januari 1933 — en ödesdiger allians som visade sig vara ett ödesdigert misstag. Inom lite över ett år hade Weimarrepublikens demokratiska institutioner monterats ned fullständigt.",tie:"Kopplar till <b>ödesdigra allianser</b> och <b>litmus-testet</b> — ett historiskt exempel på hur etablerade politiker, i tron att de agerar strategiskt klokt, själva öppnar dörren för en auktoritär maktövertagande."},
+];
+function renderExHistory(){
+  const wrap = document.getElementById("exHistory");
+  wrap.innerHTML = "";
+  hddHistoryData.forEach(h=>{
+    const div = document.createElement("div");
+    div.className = "history-card";
+    div.innerHTML = `<h4>${h.t}</h4><div class="yr">${h.yr}</div><p>${h.d}</p><div class="tie">${h.tie}</div>`;
+    wrap.appendChild(div);
+  });
+}
+
+/* ============ DASHBOARD ============ */
+function renderDashboard(){
+  const done = Object.values(state.fcStatus).filter(v=>v==="done").length;
+  const later = Object.values(state.fcStatus).filter(v=>v==="later").length;
+  document.getElementById("dashFcDone").textContent = done;
+  document.getElementById("dashFcLater").textContent = later;
+  document.getElementById("dashQuizAnswered").textContent = state.quizAnswered;
+  document.getElementById("dashQuizAcc").textContent = state.quizAnswered ? Math.round(100*state.quizCorrect/state.quizAnswered)+"%" : "—";
+}
+document.getElementById("resetBtn").addEventListener("click",()=>{
+  if(confirm("Nollställ all sparad progress (flashcards och quizstatistik)?")){
+    state = {fcStatus:{}, quizAnswered:0, quizCorrect:0};
+    saveState(); updateSideStats(); renderFlashcards(); renderDashboard();
+  }
+});
+
+/* ============ INIT ============ */
+
+/* ============ INIT ============ */
+function initApp(){
+  renderFcFilters();
+  renderFlashcards();
+  renderTopicPills();
+  renderLitmus();
+  renderRail("intact");
+  renderSteps();
+  renderHddTimeline();
+  renderPolChart();
+  renderReadingQuestions();
+  renderExGatekeeping();
+  renderExBacksliding();
+  renderExDebated();
+  renderExHistory();
+  updateSideStats();
+}
+initApp();
+</script>
+</body>
+</html>
