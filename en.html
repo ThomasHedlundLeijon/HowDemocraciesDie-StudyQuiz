@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How Democracies Die — Study App</title>
+<style>
+<style>
+:root{
+  --ink:#1B2A4A;
+  --ink-soft:#3C4E70;
+  --parchment:#F4EFE6;
+  --parchment-dark:#E8E0D0;
+  --paper:#FBF8F2;
+  --brass:#A8813C;
+  --brass-light:#C9A560;
+  --good:#3A6B4A;
+  --good-bg:#E4EEE4;
+  --bad:#9A3B33;
+  --bad-bg:#F3E3E0;
+  --line:#D8CFBC;
+  --serif:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
+  --sans:'Avenir Next','Segoe UI',Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--parchment);
+  color:var(--ink);
+  font-family:var(--sans);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--brass-light);color:var(--ink);}
+
+/* Layout */
+.app{display:flex;min-height:100vh;}
+.sidebar{
+  width:236px;flex-shrink:0;background:var(--ink);color:var(--parchment);
+  padding:28px 0;position:sticky;top:0;height:100vh;overflow-y:auto;
+}
+.brand{padding:0 24px 22px 24px;border-bottom:1px solid rgba(244,239,230,.15);margin-bottom:14px;}
+.brand .mark{font-family:var(--serif);font-size:1.55rem;line-height:1.15;letter-spacing:.2px;}
+.brand .mark em{font-style:italic;color:var(--brass-light);}
+.brand .sub{font-size:.72rem;color:#B9C2D6;margin-top:6px;}
+nav.navlist{display:flex;flex-direction:column;padding:4px 0;}
+nav.navlist button{
+  all:unset;cursor:pointer;padding:11px 24px;font-size:.93rem;color:#CBD3E4;
+  border-left:3px solid transparent;transition:background .15s,color .15s,border-color .15s;
+}
+nav.navlist button:hover{background:rgba(244,239,230,.06);color:#fff;}
+nav.navlist button.active{background:rgba(201,165,96,.14);color:#fff;border-left-color:var(--brass-light);}
+.side-stats{margin:20px 24px 0 24px;padding-top:16px;border-top:1px solid rgba(244,239,230,.15);font-size:.76rem;color:#9FAAC4;}
+.side-stats .row{display:flex;justify-content:space-between;margin-bottom:6px;}
+.side-stats .row b{color:var(--brass-light);font-weight:600;}
+
+main{flex:1;min-width:0;padding:48px 56px 90px 56px;max-width:960px;}
+section{display:none;}
+section.active{display:block;animation:rise .35s ease;}
+@keyframes rise{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+h1{font-family:var(--serif);font-size:2.3rem;margin:0 0 8px 0;font-weight:600;}
+h2{font-family:var(--serif);font-size:1.5rem;margin:0 0 14px 0;font-weight:600;color:var(--ink);}
+h3{font-family:var(--serif);font-size:1.15rem;margin:0 0 8px 0;font-weight:600;}
+p{max-width:66ch;color:var(--ink-soft);}
+.lede{font-size:1.08rem;max-width:62ch;}
+
+/* Home */
+.home-hero{border-bottom:1px solid var(--line);padding-bottom:34px;margin-bottom:34px;}
+.home-hero .kicker{font-size:.82rem;color:var(--brass);margin-bottom:10px;}
+.kicker{font-size:.82rem;color:var(--brass);}
+.transform-row{display:flex;gap:18px;margin-top:26px;flex-wrap:wrap;}
+.transform-card{
+  flex:1;min-width:220px;background:var(--paper);border:1px solid var(--line);
+  border-radius:2px;padding:18px 18px 16px;position:relative;
+}
+.transform-card .num{font-family:var(--serif);font-size:1.7rem;color:var(--brass);}
+.transform-card h4{margin:6px 0 6px;font-size:1rem;font-family:var(--serif);}
+.transform-card p{font-size:.86rem;margin:0;color:var(--ink-soft);}
+
+.home-nav{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:32px;}
+.home-nav button{
+  all:unset;cursor:pointer;background:var(--ink);color:var(--parchment);padding:20px 22px;
+  border-radius:2px;transition:transform .15s, background .15s;
+}
+.home-nav button:hover{background:var(--ink-soft);transform:translateY(-2px);}
+.home-nav button .t{font-family:var(--serif);font-size:1.15rem;display:block;margin-bottom:4px;}
+.home-nav button .d{font-size:.82rem;color:#C7CEDF;}
+
+/* Flashcards */
+.fc-controls{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:22px;align-items:center;}
+.fc-controls input[type=text]{
+  flex:1;min-width:180px;padding:9px 12px;border:1px solid var(--line);background:var(--paper);
+  font-family:var(--sans);font-size:.9rem;border-radius:2px;color:var(--ink);
+}
+.chip{
+  all:unset;cursor:pointer;padding:7px 13px;font-size:.8rem;border:1px solid var(--line);
+  border-radius:20px;color:var(--ink-soft);background:var(--paper);
+}
+.chip.active{background:var(--ink);color:var(--parchment);border-color:var(--ink);}
+.fc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;}
+.flashcard{
+  perspective:1200px;height:170px;cursor:pointer;
+}
+.flashcard .inner{
+  position:relative;width:100%;height:100%;transition:transform .5s;
+  transform-style:preserve-3d;
+}
+.flashcard.flipped .inner{transform:rotateY(180deg);}
+.flashcard .face{
+  position:absolute;inset:0;backface-visibility:hidden;border-radius:3px;
+  padding:16px;display:flex;flex-direction:column;
+}
+.flashcard .front{background:var(--paper);border:1px solid var(--line);}
+.flashcard .front .cat{font-size:.68rem;color:var(--brass);margin-bottom:8px;}
+.flashcard .front .term{font-family:var(--serif);font-size:1.15rem;color:var(--ink);margin-top:auto;margin-bottom:auto;}
+.flashcard .front .hint{font-size:.72rem;color:#9c9382;margin-top:auto;}
+.flashcard .back{background:var(--ink);color:var(--parchment);transform:rotateY(180deg);overflow-y:auto;}
+.flashcard .back p{color:#DCE2EE;font-size:.82rem;margin:0;}
+.fc-actions{display:flex;gap:8px;margin-top:auto;padding-top:10px;}
+.fc-actions button{
+  all:unset;cursor:pointer;font-size:.68rem;padding:5px 9px;border-radius:12px;
+}
+.fc-actions .done{background:var(--good);color:#fff;}
+.fc-actions .later{background:rgba(255,255,255,.12);color:#DCE2EE;}
+.flashcard.mastered .front{border-color:var(--good);border-width:2px;}
+.flashcard.mastered .front .term::after{content:" ✓";color:var(--good);}
+
+/* Quiz */
+.quiz-setup{background:var(--paper);border:1px solid var(--line);padding:26px;border-radius:2px;max-width:560px;}
+.setup-group{margin-bottom:18px;}
+.setup-group label{display:block;font-size:.78rem;color:var(--brass);margin-bottom:8px;}
+.pill-row{display:flex;gap:8px;flex-wrap:wrap;}
+.pill{
+  all:unset;cursor:pointer;padding:8px 14px;border:1px solid var(--line);border-radius:2px;
+  font-size:.85rem;color:var(--ink-soft);
+}
+.pill.active{background:var(--ink);color:var(--parchment);border-color:var(--ink);}
+.start-btn{
+  all:unset;cursor:pointer;background:var(--brass);color:#fff;padding:12px 26px;
+  border-radius:2px;font-size:.9rem;margin-top:6px;display:inline-block;
+}
+.start-btn:hover{background:#8f6c30;}
+
+.quiz-bar{height:5px;background:var(--parchment-dark);border-radius:3px;overflow:hidden;margin-bottom:22px;}
+.quiz-bar .fill{height:100%;background:var(--brass);width:0%;transition:width .3s;}
+.q-meta{display:flex;justify-content:space-between;font-size:.78rem;color:var(--ink-soft);margin-bottom:10px;}
+.q-card{background:var(--paper);border:1px solid var(--line);padding:28px;border-radius:2px;}
+.q-topic{font-size:.72rem;color:var(--brass);margin-bottom:10px;}
+.q-text{font-family:var(--serif);font-size:1.25rem;margin-bottom:20px;}
+.opt{
+  display:block;width:100%;text-align:left;all:unset;cursor:pointer;
+  padding:13px 16px;border:1px solid var(--line);border-radius:2px;margin-bottom:10px;
+  font-size:.92rem;color:var(--ink);background:var(--paper);transition:background .15s,border-color .15s;
+}
+.opt:hover{border-color:var(--brass);}
+.opt.correct{background:var(--good-bg);border-color:var(--good);color:var(--good);}
+.opt.incorrect{background:var(--bad-bg);border-color:var(--bad);color:var(--bad);}
+.opt.disabled{cursor:default;}
+.feedback{margin-top:14px;padding:14px 16px;border-radius:2px;font-size:.86rem;display:none;}
+.feedback.show{display:block;}
+.feedback.right{background:var(--good-bg);color:var(--good);}
+.feedback.wrong{background:var(--bad-bg);color:var(--bad);}
+.q-nav{display:flex;justify-content:flex-end;margin-top:18px;}
+.next-btn{
+  all:unset;cursor:pointer;background:var(--ink);color:var(--parchment);padding:10px 22px;
+  border-radius:2px;font-size:.86rem;display:none;
+}
+.next-btn.show{display:inline-block;}
+
+.result-card{background:var(--paper);border:1px solid var(--line);padding:36px;border-radius:2px;text-align:center;}
+.result-card .score{font-family:var(--serif);font-size:3rem;color:var(--brass);}
+.result-card .label{color:var(--ink-soft);margin-bottom:20px;}
+
+/* Visualizations */
+.viz-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;}
+.viz-panel{display:none;background:var(--paper);border:1px solid var(--line);padding:30px;border-radius:2px;}
+.viz-panel.active{display:block;}
+.crit-wheel{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;}
+.crit-item{
+  border:1px solid var(--line);padding:16px;border-radius:2px;cursor:pointer;background:var(--parchment);
+  transition:background .15s;
+}
+.crit-item:hover,.crit-item.open{background:var(--ink);color:var(--parchment);}
+.crit-item .n{font-family:var(--serif);color:var(--brass-light);font-size:.85rem;}
+.crit-item h4{margin:6px 0;font-size:.95rem;font-family:var(--serif);}
+.crit-item .exp{font-size:.8rem;display:none;color:#DCE2EE;}
+.crit-item.open .exp{display:block;}
+.crit-item:not(.open) .exp{display:none;}
+
+.timeline{position:relative;padding-left:26px;border-left:2px solid var(--line);}
+.tl-item{position:relative;padding-bottom:30px;}
+.tl-item::before{content:'';position:absolute;left:-32px;top:2px;width:11px;height:11px;border-radius:50%;background:var(--brass);border:2px solid var(--paper);}
+.tl-item .yr{font-family:var(--serif);color:var(--brass);font-size:.95rem;}
+.tl-item h4{margin:4px 0;font-size:1rem;}
+.tl-item p{font-size:.85rem;margin:0;}
+
+.inst-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;}
+.inst-card{border:1px solid var(--line);background:var(--parchment);padding:14px;border-radius:2px;font-size:.85rem;}
+.inst-card b{display:block;font-family:var(--serif);font-size:.95rem;margin-bottom:4px;color:var(--ink);}
+
+.cond-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;}
+.cond-card{border:1px solid var(--brass-light);border-left:4px solid var(--brass);background:var(--parchment);padding:14px 16px;border-radius:2px;}
+.cond-card .w{height:6px;background:var(--parchment-dark);border-radius:3px;margin-top:8px;overflow:hidden;}
+.cond-card .w div{height:100%;background:var(--brass);}
+.cond-card p{font-size:.8rem;margin:6px 0 0;}
+
+table.cmp{width:100%;border-collapse:collapse;font-size:.86rem;}
+table.cmp th,table.cmp td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top;}
+table.cmp th{background:var(--ink);color:var(--parchment);font-family:var(--serif);font-weight:500;}
+table.cmp tr:nth-child(even) td{background:var(--parchment);}
+
+.balance{display:flex;gap:18px;margin-top:6px;flex-wrap:wrap;}
+.bal-col{flex:1;min-width:240px;border-radius:2px;padding:18px;}
+.bal-col.pro{background:var(--good-bg);border:1px solid var(--good);}
+.bal-col.con{background:var(--bad-bg);border:1px solid var(--bad);}
+.bal-col h4{margin-top:0;font-family:var(--serif);}
+.bal-col ul{padding-left:18px;font-size:.85rem;margin:0;}
+.bal-col li{margin-bottom:8px;}
+
+/* Charts & punching bag */
+.chart-note{font-size:.75rem;color:#9c9382;margin-top:6px;font-style:italic;max-width:60ch;}
+.bag-wrap{max-width:340px;margin:0 auto;}
+.bag-wrap svg{width:100%;height:auto;display:block;}
+.bag-caption{text-align:center;font-size:.85rem;color:var(--ink-soft);margin-top:10px;max-width:52ch;margin-left:auto;margin-right:auto;}
+
+/* Temple / three pillars */
+.temple-wrap{max-width:520px;margin:0 auto;}
+.temple-wrap svg{width:100%;height:auto;display:block;}
+.temple-wrap .col-shape{transition:fill .25s, filter .25s;cursor:pointer;}
+.temple-wrap .col-shape:hover, .temple-wrap .col-shape.active{fill:var(--brass);filter:drop-shadow(0 0 6px rgba(168,129,60,.5));}
+.pillar-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:26px;}
+.pillar-card{background:var(--paper);border:1px solid var(--line);border-radius:2px;padding:18px 20px;cursor:pointer;transition:border-color .2s, transform .2s;}
+.pillar-card:hover{transform:translateY(-2px);}
+.pillar-card.active{border-color:var(--brass);border-width:2px;}
+.pillar-card .roman{font-family:var(--serif);color:var(--brass);font-size:1.3rem;}
+.pillar-card h4{margin:4px 0 10px;font-size:1.05rem;}
+.pillar-card .pblock{margin-bottom:10px;}
+.pillar-card .pblock .lbl{font-size:.68rem;color:var(--brass);text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px;}
+.pillar-card .pblock p{margin:0;font-size:.83rem;color:var(--ink-soft);}
+.pillar-card .pblock{display:none;}
+.pillar-card.active .pblock{display:block;}
+
+/* Reading questions */
+.rq-item{background:var(--paper);border:1px solid var(--line);border-radius:2px;margin-bottom:14px;overflow:hidden;}
+.rq-head{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;width:100%;padding:18px 20px;box-sizing:border-box;}
+.rq-head h3{margin:0;font-size:1.08rem;}
+.rq-head .arrow{color:var(--brass);font-size:1.1rem;transition:transform .2s;flex-shrink:0;margin-left:12px;}
+.rq-item.open .rq-head .arrow{transform:rotate(90deg);}
+.rq-body{max-height:0;overflow:hidden;transition:max-height .3s ease;}
+.rq-item.open .rq-body{max-height:900px;}
+.rq-body-inner{padding:0 20px 20px;display:grid;gap:14px;}
+.rq-block{border-left:3px solid var(--brass);padding:4px 0 4px 14px;}
+.rq-block .lbl{font-size:.72rem;color:var(--brass);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;}
+.rq-block p{margin:0;font-size:.88rem;color:var(--ink-soft);max-width:70ch;}
+
+/* Examples */
+.ex-card{position:relative;}
+.ex-card .flag{font-size:.72rem;color:var(--brass);margin-bottom:2px;}
+.debated-card{background:var(--paper);border:1px solid var(--brass-light);border-radius:2px;padding:20px 22px;margin-bottom:18px;}
+.debated-card .badge{display:inline-block;font-size:.68rem;background:var(--brass);color:#fff;padding:3px 9px;border-radius:10px;margin-bottom:10px;}
+.debated-card h4{margin:0 0 8px;font-family:var(--serif);font-size:1.1rem;}
+.debated-card .split{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;}
+.debated-card .split > div{flex:1;min-width:220px;font-size:.85rem;color:var(--ink-soft);}
+.debated-card .split .h{font-size:.72rem;color:var(--brass);margin-bottom:6px;text-transform:uppercase;letter-spacing:.03em;}
+.history-card{background:var(--paper);border:1px solid var(--line);border-radius:2px;padding:20px 22px;margin-bottom:18px;}
+.history-card h4{margin:0 0 4px;font-family:var(--serif);font-size:1.1rem;}
+.history-card .yr{font-size:.75rem;color:var(--brass);margin-bottom:8px;}
+.history-card p{font-size:.87rem;margin:0 0 8px;color:var(--ink-soft);}
+.history-card .tie{font-size:.78rem;color:var(--ink);background:var(--parchment);padding:8px 12px;border-radius:2px;margin-top:8px;}
+.history-card .tie b{color:var(--brass);}
+
+/* XYZ-PSM */
+.xyz-layout{display:grid;grid-template-columns:1.1fr 0.9fr;gap:26px;align-items:start;margin-bottom:10px;}
+@media(max-width:820px){.xyz-layout{grid-template-columns:1fr;}}
+.xyz-scene-wrap{background:var(--paper);border:1px solid var(--line);border-radius:2px;padding:14px;}
+.xyz-scene-wrap svg{width:100%;height:auto;display:block;cursor:grab;touch-action:none;}
+.xyz-scene-wrap svg:active{cursor:grabbing;}
+.xyz-controls{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:.74rem;color:#9c9382;}
+.xyz-controls button{all:unset;cursor:pointer;font-size:.74rem;color:var(--brass);text-decoration:underline;}
+.xyz-detail{background:var(--ink);color:var(--parchment);border-radius:2px;padding:20px 22px;min-height:220px;}
+.xyz-detail .ph{color:#9FAAC4;font-size:.85rem;}
+.xyz-detail .name{font-family:var(--serif);font-size:1.3rem;color:#fff;margin-bottom:4px;}
+.xyz-detail .ref{font-size:.72rem;color:var(--brass-light);margin-bottom:12px;}
+.xyz-detail p.desc{color:#DCE2EE;font-size:.88rem;margin:0;}
+.xyz-detail .ax-block{border-left:3px solid var(--brass-light);padding:3px 0 3px 12px;margin-bottom:10px;}
+.xyz-detail .ax-block .lbl{font-size:.74rem;color:var(--brass-light);font-weight:600;margin-bottom:3px;}
+.xyz-detail .ax-block p{margin:0;font-size:.82rem;color:#DCE2EE;line-height:1.45;}
+.formula-box{background:var(--ink);color:#fff;border-radius:2px;padding:22px 26px;text-align:center;font-family:var(--serif);font-size:1.3rem;margin:18px 0;letter-spacing:.02em;}
+.formula-box .sub{font-family:var(--sans);font-size:.75rem;color:#9FAAC4;margin-top:8px;letter-spacing:0;}
+.caveat-box{background:var(--parchment-dark);border-left:4px solid var(--brass);padding:14px 18px;border-radius:2px;font-size:.85rem;color:var(--ink-soft);margin:16px 0;}
+.caveat-box b{color:var(--ink);}
+.party-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:16px;}
+.party-card{background:var(--paper);border:1px solid var(--line);border-radius:2px;padding:16px 18px;}
+.party-card .pn{font-family:var(--serif);font-size:1.05rem;}
+.party-card .pf{font-size:.72rem;color:var(--brass);margin:4px 0 8px;}
+.party-card p{margin:0;font-size:.83rem;color:var(--ink-soft);}
+.xyz-two-col{columns:2;column-gap:32px;}
+@media(max-width:760px){.xyz-two-col{columns:1;}}
+.xyz-two-col p{break-inside:avoid;}
+.xyz-mini-card{text-align:center;}
+.xyz-mini-card .mini-name{font-size:.82rem;font-weight:600;color:var(--ink);margin-top:6px;display:block;}
+.xyz-mini-card .mini-fi{font-size:.7rem;color:var(--brass);}
+.xyz-mini-card{cursor:pointer;}
+.xyz-tooltip{
+  position:fixed;z-index:60;max-width:300px;background:var(--ink);color:var(--parchment);
+  border-radius:2px;padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.4);
+  pointer-events:none;display:none;max-height:80vh;overflow-y:auto;
+}
+.xyz-tooltip.show{display:block;}
+.xyz-tooltip .tt-name{font-family:var(--serif);font-size:1.05rem;color:#fff;margin-bottom:10px;}
+.xyz-tooltip .ax-block{border-left:3px solid var(--brass-light);padding:3px 0 3px 12px;margin-bottom:9px;}
+.xyz-tooltip .ax-block .lbl{font-size:.72rem;color:var(--brass-light);font-weight:600;margin-bottom:2px;}
+.xyz-tooltip .ax-block p{margin:0;font-size:.8rem;color:#DCE2EE;line-height:1.4;}
+
+/* Dashboard */
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:30px;}
+.dash-card{background:var(--paper);border:1px solid var(--line);padding:20px;border-radius:2px;}
+.dash-card .big{font-family:var(--serif);font-size:2.2rem;color:var(--brass);}
+.dash-card .lbl{font-size:.78rem;color:var(--ink-soft);}
+.reset-link{all:unset;cursor:pointer;font-size:.8rem;color:var(--bad);text-decoration:underline;}
+
+/* mobile */
+@media(max-width:760px){
+  .app{flex-direction:column;}
+  .sidebar{width:100%;height:auto;position:relative;padding:16px 0;}
+  nav.navlist{flex-direction:row;overflow-x:auto;}
+  nav.navlist button{border-left:none;border-bottom:3px solid transparent;white-space:nowrap;}
+  nav.navlist button.active{border-left-color:transparent;border-bottom-color:var(--brass-light);}
+  .side-stats{display:none;}
+  main{padding:28px 20px 70px;}
+  h1{font-size:1.7rem;}
+}
+</style>
+.brand .lang{display:inline-block;margin-top:10px;font-size:.72rem;color:var(--brass-light);text-decoration:none;border:1px solid rgba(201,165,96,.45);border-radius:12px;padding:2px 10px;}
+.brand .lang:hover{background:rgba(201,165,96,.14);color:#fff;}
+</style>
+
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">How Democracies <em>Die</em></div>
+      <div class="sub">Study app · Levitsky &amp; Ziblatt (2018)</div>
+      <a class="lang" href="./" lang="sv" hreflang="sv">Svenska</a>
+    </div>
+    <nav class="navlist" id="nav">
+      <button data-section="home" class="active">Home</button>
+      <button data-section="flashcards">Key concepts</button>
+      <button data-section="quiz">Quiz</button>
+      <button data-section="viz">Visual explanations</button>
+      <button data-section="readingq">Reading questions: what, why, how</button>
+      <button data-section="examples">Real-world examples</button>
+      <button data-section="dashboard">My progress</button>
+    </nav>
+    <div class="side-stats">
+      <div class="row"><span>Concepts done</span><b id="statFcDone">0/24</b></div>
+      <div class="row"><span>Quiz answered</span><b id="statQuizDone">0</b></div>
+      <div class="row"><span>Accuracy</span><b id="statAcc">—</b></div>
+    </div>
+  </aside>
+
+  <main>
+
+    <!-- HOME -->
+    <section id="sec-home" class="active">
+      <div class="home-hero">
+        <div class="kicker">Crown Publishing, 2018</div>
+        <h1>How Democracies Die</h1>
+        <p class="lede">Steven Levitsky and Daniel Ziblatt, both political scientists at Harvard, ask a question that has become increasingly pressing: how do democracies actually die today? Their answer is that it rarely happens through tanks and coup plotters — it happens gradually, through elected leaders who step by step dismantle the institutions and norms that keep democracy running, often with the letter of the law on their side.</p>
+        <p class="lede">The book builds a framework around four behavioral warning signs for recognizing authoritarian politicians before they come to power, and around two unwritten “guardrails” — mutual toleration and institutional forbearance — which the book argues are at least as important to democracy’s survival as the written laws.</p>
+      </div>
+
+      <h2>The two fundamental norms</h2>
+      <div class="transform-row">
+        <div class="transform-card">
+          <div class="num">I</div>
+          <h4>Mutual toleration</h4>
+          <p>Accepting one’s political rivals as legitimate competitors for power — not as enemies or traitors — even when one strongly dislikes their ideas.</p>
+        </div>
+        <div class="transform-card">
+          <div class="num">II</div>
+          <h4>Institutional forbearance</h4>
+          <p>Refraining from exercising one’s legal prerogatives to the fullest, even when it is technically permitted, because doing so would damage the spirit of the system.</p>
+        </div>
+        <div class="transform-card">
+          <div class="num">III</div>
+          <h4>The litmus test</h4>
+          <p>Four behavioral warning signs for recognizing an authoritarian politician before they come to power — even without an open anti-democratic declaration.</p>
+        </div>
+      </div>
+
+      <h2 style="margin-top:34px;">Keep studying</h2>
+      <div class="home-nav">
+        <button data-goto="flashcards"><span class="t">Key concepts</span><span class="d">24 flashcards — flip, search and filter by category.</span></button>
+        <button data-goto="quiz"><span class="t">Quiz</span><span class="d">50 questions across eight topics, at any length you choose.</span></button>
+        <button data-goto="viz"><span class="t">Visual explanations</span><span class="d">Interactive diagrams of the litmus test, the guardrails and historical cases.</span></button>
+        <button data-goto="readingq"><span class="t">Reading questions: what, why, how</span><span class="d">Three central questions to take with you while reading, with in-depth answers.</span></button>
+        <button data-goto="examples"><span class="t">Real-world examples</span><span class="d">Countries and historical events that make the theory concrete.</span></button>
+        <button data-goto="dashboard"><span class="t">My progress</span><span class="d">See your statistics and reset your saved results.</span></button>
+      </div>
+    </section>
+
+    <!-- FLASHCARDS -->
+    <section id="sec-flashcards">
+      <h1>Key concepts</h1>
+      <p class="lede">Click a card to flip it. Mark it as done or save it for review — your progress is saved automatically.</p>
+      <div class="fc-controls">
+        <input type="text" id="fcSearch" placeholder="Search concepts…">
+      </div>
+      <div class="fc-controls" id="fcFilters"></div>
+      <div class="fc-grid" id="fcGrid"></div>
+    </section>
+
+    <!-- QUIZ -->
+    <section id="sec-quiz">
+      <h1>Quiz</h1>
+      <div id="quizSetup" class="quiz-setup">
+        <div class="setup-group">
+          <label>Topic</label>
+          <div class="pill-row" id="topicPills"></div>
+        </div>
+        <div class="setup-group">
+          <label>Number of questions</label>
+          <div class="pill-row" id="lengthPills">
+            <button class="pill" data-len="10">10</button>
+            <button class="pill active" data-len="25">25</button>
+            <button class="pill" data-len="50">50</button>
+            <button class="pill" data-len="all">All</button>
+          </div>
+        </div>
+        <button class="start-btn" id="startQuizBtn">Start quiz</button>
+      </div>
+
+      <div id="quizPlay" style="display:none;">
+        <div class="q-meta"><span id="qCounter"></span><span id="qScore"></span></div>
+        <div class="quiz-bar"><div class="fill" id="quizFill"></div></div>
+        <div class="q-card">
+          <div class="q-topic" id="qTopic"></div>
+          <div class="q-text" id="qText"></div>
+          <div id="qOpts"></div>
+          <div class="feedback" id="qFeedback"></div>
+          <div class="q-nav"><button class="next-btn" id="nextBtn">Next question →</button></div>
+        </div>
+      </div>
+
+      <div id="quizResult" style="display:none;">
+        <div class="result-card">
+          <div class="score" id="resultScore"></div>
+          <div class="label" id="resultLabel"></div>
+          <button class="start-btn" id="retryBtn">New quiz</button>
+        </div>
+        <div id="resultChartWrap" style="margin-top:26px;"></div>
+      </div>
+    </section>
+
+    <!-- VISUALIZATIONS -->
+    <section id="sec-viz">
+      <h1>Visual explanations</h1>
+      <div class="viz-tabs" id="vizTabs">
+        <button class="pill active" data-viz="litmus">The litmus test</button>
+        <button class="pill" data-viz="guardrails">The guardrails</button>
+        <button class="pill" data-viz="steps">Three steps to subvert democracy</button>
+        <button class="pill" data-viz="timeline">Historical cases</button>
+        <button class="pill" data-viz="death">Sudden death vs. a thousand cuts</button>
+        <button class="pill" data-viz="polarization">Polarization</button>
+      </div>
+
+      <div class="viz-panel active" id="viz-litmus">
+        <h3>The four warning signs (the litmus test)</h3>
+        <p>Building on the work of Juan Linz. According to the book, a politician who meets <b>even one</b> of these four criteria is cause for concern. Click a card to read more.</p>
+        <div class="crit-wheel" id="litmusWheel"></div>
+        <div id="litmusChart" style="margin-top:26px;max-width:520px;"></div>
+        <p class="chart-note">All four bars are the same height on purpose: none of the signs weighs more than the others — each one on its own is enough to warrant concern.</p>
+      </div>
+
+      <div class="viz-panel" id="viz-guardrails">
+        <h3>The guardrails of democracy</h3>
+        <p>The book likens mutual toleration and institutional forbearance to guardrails: invisible until they are needed, but crucial for keeping political competition on the road through sharp curves.</p>
+        <div class="pill-row" id="railToggle" style="margin-bottom:18px;">
+          <button class="pill active" data-rail="intact">Guardrails intact</button>
+          <button class="pill" data-rail="broken">Guardrails worn down</button>
+        </div>
+        <div class="bag-wrap" id="railStage" style="max-width:420px;"></div>
+        <div class="bag-caption" id="railCaption"></div>
+      </div>
+
+      <div class="viz-panel" id="viz-steps">
+        <h3>Three steps to subvert a democracy from within</h3>
+        <p>This is how the book describes the most common path for an elected leader to dismantle democracy after winning power — not through a coup, but step by step.</p>
+        <div class="crit-wheel" id="stepsWheel"></div>
+      </div>
+
+      <div class="viz-panel" id="viz-timeline">
+        <h3>Historical cases — authoritarian rise and democratic backsliding</h3>
+        <div class="timeline" id="hddTimeline"></div>
+      </div>
+
+      <div class="viz-panel" id="viz-death">
+        <h3>Sudden death compared with death by a thousand cuts</h3>
+        <table class="cmp">
+          <tr><th>Feature</th><th>Sudden death (coup)</th><th>Death by a thousand cuts</th></tr>
+          <tr><td>What it looks like</td><td>A single dramatic, often violent event — the military seizes power, parliament is dissolved by force of arms.</td><td>A long series of small steps, each technically legal on its own, that together erode the system.</td></tr>
+          <tr><td>Time frame</td><td>Hours or days.</td><td>Months, years or even decades.</td></tr>
+          <tr><td>Examples</td><td>Chile 1973, Argentina (several coups 1930–1976)</td><td>Venezuela under Chávez, Hungary under Orbán, Peru under Fujimori’s 1992 self-coup</td></tr>
+          <tr><td>Difficulty of detection</td><td>Obvious to everyone — there is a clear “before” and “after”.</td><td>Very hard to detect in time — the leader often keeps winning elections and claims democratic legitimacy throughout the process.</td></tr>
+        </table>
+        <p style="margin-top:14px;">The book argues that the second form — death by a thousand cuts — is the most common cause of death for democracies in our own time, which makes good civic vigilance harder but at the same time more important.</p>
+      </div>
+
+      <div class="viz-panel" id="viz-polarization">
+        <h3>Illustrated trend: polarization in the U.S. Congress</h3>
+        <div id="polChart" style="max-width:560px;"></div>
+        <p class="chart-note">A simplified, illustrative trend line — not exact measurements from any specific index (such as DW-NOMINATE). The actual long-term increase in partisan polarization since roughly the 1990s is, however, well documented in political science research.</p>
+        <h4 style="margin-top:26px;">Two underlying forces, according to the book</h4>
+        <div class="balance">
+          <div class="bal-col con">
+            <h4>Racial and religious realignment</h4>
+            <ul>
+              <li>The parties have increasingly sorted themselves by identity rather than by economic interests alone.</li>
+              <li>This makes compromise harder, since identity issues are often experienced as existential rather than negotiable.</li>
+            </ul>
+          </div>
+          <div class="bal-col con">
+            <h4>Growing economic inequality</h4>
+            <ul>
+              <li>Reinforces the sense that politics is all-or-nothing rather than shared success.</li>
+              <li>The book argues that both forces must be addressed at their roots — not only through electoral reforms.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- READING QUESTIONS -->
+    <section id="sec-readingq">
+      <h1>Reading questions: what, why, how</h1>
+      <p class="lede">Three questions to keep in mind as you read. Click a question to open an in-depth answer in three parts.</p>
+      <div id="rqList"></div>
+    </section>
+
+    <!-- REAL WORLD EXAMPLES -->
+    <section id="sec-examples">
+      <h1>Real-world examples</h1>
+      <p class="lede">The book’s framework becomes clearer with concrete cases — some historical and uncontroversial, others still actively debated.</p>
+
+      <h2 style="margin-top:8px;">Successful gatekeeping</h2>
+      <p>Countries and parties that managed to keep authoritarian challengers away from power by actively acting as democracy’s gatekeepers.</p>
+      <div class="cond-grid" id="exGatekeeping"></div>
+
+      <h2 style="margin-top:34px;">Democratic backsliding through “a thousand cuts”</h2>
+      <p>Cases where elected leaders gradually dismantled independent institutions while continuing to win elections.</p>
+      <div id="exBacksliding"></div>
+
+      <h2 style="margin-top:34px;">A debated case</h2>
+      <p>The book’s own main example is also the most contested — it is worth distinguishing between the book’s thesis and the broader debate about it.</p>
+      <div id="exDebated"></div>
+
+      <h2 style="margin-top:34px;">Historical cases of norm collapse</h2>
+      <div id="exHistory"></div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="sec-dashboard">
+      <h1>My progress</h1>
+      <p class="lede">Your statistics are saved locally in your browser, between visits.</p>
+      <div class="dash-grid">
+        <div class="dash-card"><div class="big" id="dashFcDone">0</div><div class="lbl">Concepts marked as done</div></div>
+        <div class="dash-card"><div class="big" id="dashFcLater">0</div><div class="lbl">Saved for review</div></div>
+        <div class="dash-card"><div class="big" id="dashQuizAnswered">0</div><div class="lbl">Quiz questions answered in total</div></div>
+        <div class="dash-card"><div class="big" id="dashQuizAcc">—</div><div class="lbl">Overall accuracy</div></div>
+      </div>
+      <button class="reset-link" id="resetBtn">Reset all saved progress</button>
+    </section>
+
+  </main>
+</div>
+<script>
+/* ============ DATA ============ */
+const flashcardsData = [
+ {t:"Fateful alliances",cat:"Core concepts",d:"When established politicians, in pursuit of power or votes, choose to ally with or lend legitimacy to an authoritarian challenger — thereby opening the door to power for someone who may later dismantle democracy. The book shows how this happened with Hitler (Franz von Papen), Mussolini (King Victor Emmanuel III) and Chávez (President Caldera)."},
+ {t:"Gatekeeping",cat:"Core concepts",d:"The role of established parties and institutions as filters against authoritarian forces — keeping them away from nominations, power and legitimacy before they become strong enough to threaten democracy itself."},
+ {t:"The litmus test for authoritarian behavior",cat:"Core concepts",d:"Levitsky and Ziblatt’s four key indicators of authoritarian behavior, building on the work of Juan Linz, for identifying an authoritarian politician before they come to power — even if the person never openly calls themselves anti-democratic."},
+ {t:"Warning sign 1: Rejection of the democratic rules of the game",cat:"Warning signs",d:"Refuses to accept election results, encourages coup attempts or insurrection, or questions the legitimacy of the constitution."},
+ {t:"Warning sign 2: Denial of the legitimacy of political opponents",cat:"Warning signs",d:"Describes political rivals as subversive, traitors or an existential threat to the nation, rather than as legitimate opponents."},
+ {t:"Warning sign 3: Toleration or encouragement of violence",cat:"Warning signs",d:"Has ties to armed groups, encourages (or refuses to clearly condemn) violence by their supporters, or praises political violence — historical or elsewhere."},
+ {t:"Warning sign 4: Readiness to curtail the civil liberties of opponents",cat:"Warning signs",d:"Supports laws that restrict freedom of speech, the press or assembly, or threatens legal or other reprisals against critics and the media."},
+ {t:"Populism",cat:"Core concepts",d:"A political style in which a leader claims to represent ‘the true will of the people’ against a corrupt elite. According to the book, populist challengers often test positive on the litmus test, because from the outset they dismiss the legitimacy of established institutions."},
+ {t:"Distancing",cat:"Strategies",d:"Nancy Bermeo’s term for the strategies established parties use to isolate and defeat extremists: keeping them off the ballot, purging them from their own ranks, avoiding alliances with them, and actively cooperating with rivals to stop them."},
+ {t:"Mutual toleration",cat:"Norms",d:"The norm of accepting one’s political opponents as legitimate, patriotic citizens with an equal right to compete for and hold power — even if one strongly dislikes their ideas. According to the book, one of democracy’s two fundamental unwritten rules of the game."},
+ {t:"Institutional forbearance",cat:"Norms",d:"The norm of refraining from exercising one’s legal prerogatives to the fullest, even when it is technically permitted, because doing so would damage the spirit of the system. Democracy’s second fundamental unwritten rule of the game."},
+ {t:"Constitutional hardball",cat:"Norms",d:"Legal scholar Mark Tushnet’s term for when politicians play by the letter of the rules but completely ignore their spirit, with the aim of permanently defeating their opponents — rather than protecting the democratic game itself."},
+ {t:"The guardrails of democracy",cat:"Norms",d:"The book describes mutual toleration and institutional forbearance as democracy’s ‘soft guardrails’ — invisible norms that keep political competition within safe limits, much like the unwritten rules of a pickup basketball game."},
+ {t:"Capturing the referees",cat:"Strategies",d:"The first step a would-be authoritarian often takes once they have won power: packing courts, electoral authorities and other independent oversight bodies with loyalists, so that they stop functioning as a brake on power."},
+ {t:"Sidelining the key players",cat:"Strategies",d:"The second step: silencing or buying the loyalty of key actors such as the media, business and critical voices — often through legal pressure, tax authorities or economic threats rather than open violence."},
+ {t:"Changing the rules of the game",cat:"Strategies",d:"The third step: changing electoral laws, district boundaries (gerrymandering) or the constitution itself to systematically disadvantage the opposition and entrench one’s own hold on power."},
+ {t:"Norm erosion",cat:"Norms",d:"The gradual erosion of mutual toleration and institutional forbearance, which the book argues often precedes — and enables — more open forms of democratic backsliding."},
+ {t:"Polarization",cat:"Core concepts",d:"Growing distance and distrust between political camps, which makes it harder to sustain the norm of mutual toleration — especially when it follows deeper social cleavages such as race, religion or economic inequality."},
+ {t:"Self-coup (autogolpe)",cat:"Core concepts",d:"When a democratically elected leader personally dissolves or circumvents other centers of power (parliament, courts) to entrench their own power — like Alberto Fujimori in Peru in 1992."},
+ {t:"Death by a thousand cuts",cat:"Core concepts",d:"The book argues that modern democracies rarely die through a single dramatic coup, but through a long series of small steps, each legal on its own, that together erode the system — which makes the backsliding hard to detect before it is too late."},
+ {t:"The great Republican abdication",cat:"Core concepts",d:"The book’s description of how leading Republicans, even though many felt uneasy about Donald Trump’s candidacy in 2016, ultimately chose to support or tolerate him rather than act as gatekeepers."},
+ {t:"The unraveling",cat:"Core concepts",d:"The book’s description of how mutual toleration and institutional forbearance have gradually eroded in American politics over decades, including through the increased polarization of Congress since roughly the 1990s — long before 2016."},
+ {t:"Status anxiety",cat:"Core concepts",d:"Historian Richard Hofstadter’s concept, highlighted in the book, for an overheated and suspicious political style that arises when a group feels that its social status and identity are existentially threatened."},
+ {t:"Saving democracy",cat:"Core concepts",d:"The book’s concluding argument: it takes more than institutions to protect democracy. Citizens and politicians must actively rebuild the norms of mutual toleration and forbearance, while the deeper causes of polarization — such as inequality and identity conflict — are addressed."},
+];
+
+const questionsData = [
+ // A. Historical authoritarian rises
+ {topic:"Historical authoritarian rises",q:"What do Levitsky and Ziblatt mean by \"fateful alliances\"?",a:["When established politicians ally with or lend legitimacy to an authoritarian challenger for their own gain","Military alliances between dictatorships","Trade agreements between undemocratic states","Electoral alliances between two democratic parties"],c:0,e:"The book shows how precisely such alliances — not popular support — gave Hitler, Mussolini and Chávez alike their path to power."},
+ {topic:"Historical authoritarian rises",q:"Who persuaded President Hindenburg to appoint Hitler as Reich Chancellor in 1933?",a:["Franz von Papen","Otto von Bismarck","Kaiser Wilhelm II","Erich Ludendorff"],c:0,e:"von Papen believed he could control and use Hitler for his own purposes — a fateful mistake."},
+ {topic:"Historical authoritarian rises",q:"Which Italian monarch appointed Mussolini prime minister in 1922 even though the Fascists lacked a majority?",a:["King Victor Emmanuel III","King Umberto I","Pope Pius XI","Prime Minister Giolitti"],c:0,e:"The king chose to appoint Mussolini rather than put down the Fascists’ March on Rome with military force."},
+ {topic:"Historical authoritarian rises",q:"Which president released Hugo Chávez from prison, opening the way to his presidential candidacy?",a:["Rafael Caldera","Carlos Andrés Pérez","Nicolás Maduro","Símon Bolívar"],c:0,e:"Caldera thought Chávez was a passing fad — instead, the release became the springboard to the presidency four years later."},
+ {topic:"Historical authoritarian rises",q:"According to the book, did a majority of German voters support the Nazis before Hitler came to power?",a:["No — fewer than 2% were party members and the Nazis never won a majority in free elections","Yes, over 60% voted for the NSDAP as early as 1928","Yes, in a landslide victory in 1930","It is impossible to know"],c:0,e:"The book stresses that democratic breakdown rarely happens because \"the people\" want a dictator — it is about how elites act."},
+ {topic:"Historical authoritarian rises",q:"Which two countries are highlighted as examples of successful gatekeeping against right-wing extremism in the interwar period?",a:["Belgium and Finland","Spain and Portugal","Sweden and Norway","France and the Netherlands"],c:0,e:"In both countries, established parties chose to actively isolate extremist parties instead of allying with them."},
+ {topic:"Historical authoritarian rises",q:"What does political scientist Nancy Bermeo call the strategies established parties use to isolate extremists?",a:["Distancing","Appeasement","Consociationalism","Cohabitation"],c:0,e:"Distancing includes, among other things, keeping extremists off the ballot and avoiding alliances with them."},
+
+ // B. Gatekeeping in America
+ {topic:"Gatekeeping in America",q:"Which novel, with Charles Lindbergh as a fictional president, is referenced in the book’s chapter on gatekeeping in America?",a:["Philip Roth’s \"The Plot Against America\"","George Orwell’s \"1984\"","Sinclair Lewis’s \"It Can’t Happen Here\"","Margaret Atwood’s \"The Handmaid’s Tale\""],c:0,e:"Roth wrote an alternate history in which Lindbergh, a Hitler sympathizer, becomes U.S. president in 1940."},
+ {topic:"Gatekeeping in America",q:"Until which year does the book argue that both Democrats and Republicans had managed to keep clearly authoritarian figures out of their parties’ top positions?",a:["2016","1968","2000","1980"],c:0,e:"The authors argue that 2016 marked a break with decades of successful gatekeeping in both parties."},
+ {topic:"Gatekeeping in America",q:"Which Swedish party expelled its own youth organization in 1933 after it had become increasingly pro-Nazi?",a:["The General Electoral League (Allmänna valmansförbundet, today’s Moderates)","The Social Democrats","The Farmers’ League","The Liberal People’s Party (Frisinnade folkpartiet)"],c:0,e:"The expulsion cost the party votes but kept extremists from gaining influence within the party."},
+ {topic:"Gatekeeping in America",q:"What does the book see as the decisive factor in whether a democracy manages to keep demagogues out — voters’ good judgment or the actions of parties?",a:["Parties acting as gatekeepers","Voters’ good judgment","The design of the constitution","The country’s economic growth"],c:0,e:"The book rejects the idea that \"the people\" automatically protect democracy — it is the choices of party elites that decide."},
+ {topic:"Gatekeeping in America",q:"Which Austrian candidate was defeated in the 2016 presidential election after several ÖVP leaders openly endorsed his opponent?",a:["Norbert Hofer (Freedom Party)","Sebastian Kurz","Heinz-Christian Strache","Alexander Van der Bellen"],c:0,e:"Van der Bellen won after conservative ÖVP politicians chose to support him rather than Hofer, who was ideologically closer to them."},
+ {topic:"Gatekeeping in America",q:"According to the book, what is a common rhetorical strategy of populist challengers?",a:["Claiming to represent \"the true will of the people\" against a corrupt elite","Stressing the importance of independent courts","Always supporting established institutions","Avoiding all contact with the media"],c:0,e:"That rhetoric means populists often dismiss the legitimacy of existing institutions from the outset."},
+
+ // C. The Republican abdication
+ {topic:"The Republican abdication",q:"What does the book’s chapter title \"The Great Republican Abdication\" refer to?",a:["That leading Republicans chose to support or accept Trump as their candidate in 2016 despite their misgivings","That the Republicans lost the 2016 congressional elections","That a Republican president resigned early","That the party was dissolved"],c:0,e:"The book argues that many Republican leaders were uneasy but still chose party loyalty over acting as gatekeepers."},
+ {topic:"The Republican abdication",q:"According to the book, did Trump’s rhetoric during the 2016 campaign test positive on several of the four warning signs?",a:["Yes, including by questioning the legitimacy of the election result in advance","No, he did not test positive on any of them","Only on the warning sign about violence","Only according to his opponents, not according to the authors"],c:0,e:"The authors point, among other things, to statements about not necessarily accepting the election result."},
+ {topic:"The Republican abdication",q:"Which earlier party does the book propose as a historical example of a successful \"refounding\" of a conservative party after an authoritarian period?",a:["West Germany’s Christian Democratic Union (CDU) after World War II","Italy’s Fascist Party after the war","Japan’s Liberal Democratic Party","France’s Gaullist party"],c:0,e:"The CDU was built up as a democratic, moderate conservative party out of the remnants of a discredited right-wing tradition."},
+ {topic:"The Republican abdication",q:"What does the book describe as a major contributing reason why Republican politicians rarely broke with the Trump line?",a:["Pressure from right-wing media such as Fox News and talk radio hosts","Lack of funding","Internal party elections every other year","Demands from labor unions"],c:0,e:"The book gives examples of how Republicans who strayed were harshly punished by conservative media personalities."},
+ {topic:"The Republican abdication",q:"Which former senator is described in the book as warning against a \"sugar high of populism, nativism, and demagoguery\"?",a:["Jeff Flake","John McCain","Mitt Romney","Ted Cruz"],c:0,e:"Flake is one of the Republicans the book highlights as critical voices within his own party."},
+ {topic:"The Republican abdication",q:"According to the book, which movement helped push the Republican Party toward a more confrontational, \"anti-system\"-like stance even before 2016?",a:["The Tea Party movement","The Progressive movement","Occupy Wall Street","The New Deal coalition"],c:0,e:"The book links the obstructionism of the Tea Party era to an earlier phase of norm erosion within the party."},
+
+ // D. Subverting democracy from within
+ {topic:"Subverting democracy from within",q:"What is the first of the three steps the book says would-be authoritarians often take after winning power?",a:["Capturing the referees and other independent oversight bodies","Rewriting the constitution entirely","Abolishing elections permanently","Banning all opposition parties"],c:0,e:"By packing courts and electoral authorities with loyalists, they stop functioning as a brake on power."},
+ {topic:"Subverting democracy from within",q:"What does the strategy of \"sidelining the key players\" involve?",a:["Silencing critical voices in the media and business, often through legal or economic pressure","Immediately jailing the entire opposition","Negotiating a coalition government","Holding new elections every year"],c:0,e:"The method is rarely openly violent; it relies on subtler pressure — tax audits, defamation suits, economic threats."},
+ {topic:"Subverting democracy from within",q:"What does \"changing the rules of the game\" mean as an authoritarian strategy?",a:["Changing electoral laws or district boundaries to systematically disadvantage the opposition","Introducing more referendums","Shortening terms of office","Strengthening the independence of the courts"],c:0,e:"This can include gerrymandering or constitutional amendments that entrench the incumbent’s advantage."},
+ {topic:"Subverting democracy from within",q:"Which Peruvian example of a \"self-coup\" (autogolpe) is mentioned in the book?",a:["Alberto Fujimori’s dissolution of Congress in 1992","Juan Perón’s coup in Argentina","Augusto Pinochet’s coup in Chile in 1973","Getúlio Vargas in Brazil"],c:0,e:"A self-coup means that an already elected leader personally dissolves other centers of power to entrench their own power."},
+ {topic:"Subverting democracy from within",q:"What does the book mean by \"death by a thousand cuts\"?",a:["That democracies most often die through many small steps, each legal on its own, rather than through a single dramatic coup","That democracies can only die through violent revolutions","That economic crisis always precedes democratic collapse","That international sanctions are the most common cause of death"],c:0,e:"This makes backsliding harder to detect in time, since each individual step can seem small and technically legal."},
+ {topic:"Subverting democracy from within",q:"Which country does the book often use as an example of how an elected leader gradually captured the courts and the media without a single dramatic coup?",a:["Venezuela under Hugo Chávez","South Korea","India","Canada"],c:0,e:"Chávez won election after election while dismantling independent institutions step by step."},
+ {topic:"Subverting democracy from within",q:"How does the book describe media control under Alberto Fujimori in Peru?",a:["The government gained direct control over a TV channel’s news content","Fujimori immediately shut down all newspapers","He banned the internet entirely","He left the press completely free throughout his time in power"],c:0,e:"The book describes how government officials in practice planned the evening news on a controlled channel."},
+
+ // E. The guardrails of democracy
+ {topic:"The guardrails of democracy",q:"Which two norms does the book identify as democracy’s most important \"soft guardrails\"?",a:["Mutual toleration and institutional forbearance","Freedom of speech and freedom of the press","Separation of powers and federalism","Universal suffrage and secret ballots"],c:0,e:"These unwritten norms complement the written laws and keep political competition within safe limits."},
+ {topic:"The guardrails of democracy",q:"What does \"mutual toleration\" mean?",a:["Accepting one’s political opponents as legitimate, even if one strongly dislikes their ideas","Always compromising on policy issues","Never criticizing the government in public","Bowing to the will of the majority on every issue"],c:0,e:"It is about seeing rivals as legitimate competitors for power, not as enemies or traitors."},
+ {topic:"The guardrails of democracy",q:"What does \"institutional forbearance\" mean?",a:["Refraining from exercising one’s legal prerogatives to the fullest, even when it is technically permitted","Never using one’s right to vote","Always following court rulings without exception","Refraining from running for office"],c:0,e:"The book illustrates this with U.S. presidents’ voluntary two-term norm, before it became law in 1951."},
+ {topic:"The guardrails of democracy",q:"Who set the historical precedent for the two-term norm that American presidents followed for over 150 years before it became law?",a:["George Washington","Thomas Jefferson","Abraham Lincoln","Franklin D. Roosevelt"],c:0,e:"Washington’s voluntary departure in 1797 set the norm — which was later broken by none other than Roosevelt, leading to the formal constitutional amendment in 1951."},
+ {topic:"The guardrails of democracy",q:"What does legal scholar Mark Tushnet call it when politicians play by the letter of the rules but completely ignore their spirit?",a:["Constitutional hardball","Filibuster","Gerrymandering","Judicial review"],c:0,e:"Examples include aggressive redrawing of electoral districts or blocking judicial appointments for purely partisan reasons."},
+ {topic:"The guardrails of democracy",q:"Which American legislative tool is highlighted as heavily dependent on norms of forbearance, since it historically lacked formal limits?",a:["The Senate filibuster","The veto","Impeachment","The Electoral College"],c:0,e:"Before 1917, any senator could block a vote by prolonging debate indefinitely."},
+ {topic:"The guardrails of democracy",q:"According to the book, what happened in Chile during Salvador Allende’s presidency when mutual toleration collapsed between left and right?",a:["Both sides began to see each other as existential enemies rather than legitimate political opponents, paving the way for the 1973 coup","The parties joined together in a grand coalition government","Elections were canceled entirely","None of the above — Chile had no tensions"],c:0,e:"The growing mutual distrust made compromise impossible and eroded democracy’s norms long before the military coup."},
+
+ // F. The unraveling of norms in the U.S.
+ {topic:"The unraveling of norms in the U.S.",q:"Since roughly which decade does the book argue that polarization in the U.S. Congress began to rise markedly?",a:["The 1990s","The 1950s","The 2010s","The 1970s"],c:0,e:"The book traces a gradual escalation of partisan hostility back to the 1990s, long before 2016."},
+ {topic:"The unraveling of norms in the U.S.",q:"Which 2003 Texas redistricting case is highlighted as an example of constitutional hardball?",a:["Tom DeLay’s redrawing of congressional districts in Texas","California’s Proposition 13","Florida’s vote count in 2000","New York’s 1990 district reform"],c:0,e:"Observers described the redistricting as one of the most partisan district maps in modern American history."},
+ {topic:"The unraveling of norms in the U.S.",q:"Which movement within the Republican Party is described as having driven a more confrontational stance toward President Obama?",a:["The Tea Party movement","The Blue Dog Democrats","The New Deal coalition","The Dixiecrats"],c:0,e:"According to the book, several Tea Party supporters described Obama as a dictator or as un-American."},
+ {topic:"The unraveling of norms in the U.S.",q:"What term did historian Richard Hofstadter coin for an overheated, suspicious political style that arises when a group feels its status is threatened?",a:["\"The paranoid style\" / status anxiety","\"Death spiral\"","\"Silent majority\"","\"Culture war\""],c:0,e:"The book argues that Hofstadter’s 1964 essay has become more relevant than ever in today’s polarized United States."},
+ {topic:"The unraveling of norms in the U.S.",q:"According to the book, which two social changes lie behind much of today’s American polarization?",a:["Racial and religious realignment, along with growing economic inequality","Urbanization and rural depopulation","Immigration from Europe","Technological unemployment"],c:0,e:"The authors argue that these deeper social divides make polarization harder to resolve through institutional reforms alone."},
+ {topic:"The unraveling of norms in the U.S.",q:"According to the book, what was unusual about how President Trump handled truthfulness, compared with previous presidents?",a:["The scale and regularity of his public falsehoods were unprecedented","He was the first president ever to have told a public falsehood","He refused entirely to comment on political issues","He spoke exclusively through written statements"],c:0,e:"PolitiFact rated a large share of his public statements during the campaign as wholly or partly false."},
+
+ // G. Trump against the guardrails
+ {topic:"Trump against the guardrails",q:"According to the book, what historically unusual step did Trump take even before the 2016 election was held?",a:["Publicly questioning the legitimacy of the election result in advance","Refusing to debate his opponents","Abstaining from campaigning entirely","Supporting his opponent’s campaign"],c:0,e:"No major American politician in over a hundred years had previously questioned the integrity of the electoral process in advance in that way."},
+ {topic:"Trump against the guardrails",q:"Which Mexican parallel does the book mention regarding the consequences of unsubstantiated claims of electoral fraud?",a:["Andrés Manuel López Obrador’s claims of electoral fraud in 2006 reduced public confidence in the electoral system","Mexico’s election was canceled entirely in 2006","Mexico abolished its electoral system","No effect at all could be measured"],c:0,e:"A subsequent opinion poll showed that a large share of Mexicans believed electoral fraud could occur."},
+ {topic:"Trump against the guardrails",q:"According to the book, what is one of the most noted forms of norm-breaking behavior by President Trump?",a:["Regular, documented falsehoods in public statements","Always following established press conventions","Avoiding social media entirely","Unconditionally supporting the independence of the courts"],c:0,e:"The book describes this as a clear break with a previously almost uncontroversial norm of presidential truthfulness."},
+ {topic:"Trump against the guardrails",q:"According to the book, what types of institutions risk becoming targets when a president plays constitutional hardball against the judiciary?",a:["Judicial appointments and oversight agencies","Only local school boards","Sports federations","Private companies with no connection to the state"],c:0,e:"The book discusses how pressure on judicial appointments can erode the independence of the courts over time."},
+ {topic:"Trump against the guardrails",q:"What does the book mean by saying that the guardrails \"were still there, but weaker than they had been in a century\" ahead of Trump’s presidency?",a:["That norm erosion had already been under way long before 2016, which made the system vulnerable","That there were literally no laws left","That the U.S. formally ceased to be a democracy in 2016","That no institutions functioned at all anymore"],c:0,e:"The book emphasizes that breakdown rarely happens suddenly, but is the result of a longer process of erosion."},
+ {topic:"Trump against the guardrails",q:"According to the book, how did parts of the political system react to norm violations during Trump’s time as president?",a:["With a mix of resistance from some institutions and acquiescence from others","With total, unanimous capitulation by all institutions","With immediate impeachment","There was no reaction at all"],c:0,e:"The book paints a picture of institutions under strain rather than a complete breakdown."},
+
+ // H. Saving democracy
+ {topic:"Saving democracy",q:"What does the book argue is required, beyond institutions, to protect democracy in the long run?",a:["That citizens and politicians actively rebuild the norms of mutual toleration and forbearance","More written laws alone","A new constitution","A single strong leadership"],c:0,e:"The book argues that written rules are never enough unless the underlying norms are respected by those who hold power."},
+ {topic:"Saving democracy",q:"Which two underlying forces does the book argue should be addressed to reduce American polarization at its roots?",a:["Racial and religious realignment, along with economic inequality","Climate change and urbanization","Immigration and globalization alone","Technological development"],c:0,e:"The authors argue that superficial electoral reforms are not enough; these deeper causes must be addressed."},
+ {topic:"Saving democracy",q:"Which historical example does the book highlight as proof that a conservative party can successfully be \"refounded\" in a more democratic direction?",a:["West Germany’s Christian Democratic Union (CDU) after World War II","The Communist Party of the Soviet Union","Japan’s postwar military","France’s Vichy government"],c:0,e:"The CDU was deliberately built up as a broad, democratic and moderate alternative to Germany’s earlier right-wing traditions."},
+ {topic:"Saving democracy",q:"Which approach does the book consider most constructive for dealing with polarization in the short term, while awaiting deeper reforms?",a:["Learning to cooperate despite underlying polarization, rather than waiting for it to disappear","Avoiding all cooperation between parties entirely","Temporarily abolishing elections","Concentrating all power in a single body"],c:0,e:"The book is skeptical that individual electoral reforms can quickly resolve deeply rooted polarization."},
+ {topic:"Saving democracy",q:"According to the book, what is the ultimate responsibility for ensuring that a democracy survives?",a:["That both citizens and their elected leaders actively defend the democratic rules of the game, even when it is inconvenient","Leaving all responsibility to the courts","Relying on international organizations","Letting market forces regulate politics"],c:0,e:"The book concludes by stressing that democracy’s survival is never guaranteed — it requires active maintenance."},
+];
+
+/* ============ CHART HELPERS (inline SVG, no external libs) ============ */
+function barChartSVG(cats, vals, opts={}){
+  const w=opts.width||560, h=opts.height||220;
+  const padL=40,padB=34,padT=16,padR=16;
+  const plotW=w-padL-padR, plotH=h-padT-padB;
+  const maxV=opts.max||100;
+  const gap=plotW/cats.length;
+  const barW=Math.min(gap*0.55, 70);
+  let grid="",bars="";
+  [0,25,50,75,100].forEach(g=>{
+    if(g>maxV) return;
+    const y=padT+plotH-(g/maxV)*plotH;
+    grid+=`<line x1="${padL}" y1="${y}" x2="${w-padR}" y2="${y}" stroke="var(--line)" stroke-width="1"/>`;
+    grid+=`<text x="${padL-8}" y="${y+4}" font-size="10" fill="var(--ink-soft)" text-anchor="end">${g}</text>`;
+  });
+  cats.forEach((c,i)=>{
+    const v=vals[i];
+    const bh=(v/maxV)*plotH;
+    const x=padL+i*gap+(gap-barW)/2;
+    const y=padT+plotH-bh;
+    bars+=`<rect x="${x}" y="${y}" width="${barW}" height="${bh}" fill="${opts.color||'var(--brass)'}" rx="2"/>`;
+    bars+=`<text x="${x+barW/2}" y="${padT+plotH+18}" font-size="10.5" fill="var(--ink-soft)" text-anchor="middle">${c}</text>`;
+    bars+=`<text x="${x+barW/2}" y="${y-6}" font-size="10.5" fill="var(--ink)" text-anchor="middle">${v}${opts.suffix||''}</text>`;
+  });
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;">
+    ${grid}
+    <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT+plotH}" stroke="var(--ink-soft)" stroke-width="1"/>
+    <line x1="${padL}" y1="${padT+plotH}" x2="${w-padR}" y2="${padT+plotH}" stroke="var(--ink-soft)" stroke-width="1"/>
+    ${bars}
+  </svg>`;
+}
+function lineChartSVG(labels, vals, opts={}){
+  const w=opts.width||560, h=opts.height||190;
+  const padL=40,padB=30,padT=16,padR=16;
+  const plotW=w-padL-padR, plotH=h-padT-padB;
+  const maxV=opts.max||100;
+  const stepX=labels.length>1 ? plotW/(labels.length-1) : 0;
+  let grid="",pts=[],dots="",labs="";
+  [0,25,50,75,100].forEach(g=>{
+    const y=padT+plotH-(g/maxV)*plotH;
+    grid+=`<line x1="${padL}" y1="${y}" x2="${w-padR}" y2="${y}" stroke="var(--line)" stroke-width="1"/>`;
+    grid+=`<text x="${padL-8}" y="${y+4}" font-size="10" fill="var(--ink-soft)" text-anchor="end">${g}</text>`;
+  });
+  labels.forEach((l,i)=>{
+    const x=padL+i*stepX;
+    const y=padT+plotH-(vals[i]/maxV)*plotH;
+    pts.push(x+","+y);
+    dots+=`<circle cx="${x}" cy="${y}" r="3.5" fill="${opts.color||'var(--bad)'}"/>`;
+    labs+=`<text x="${x}" y="${padT+plotH+18}" font-size="10" fill="var(--ink-soft)" text-anchor="middle">${l}</text>`;
+  });
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;">
+    ${grid}
+    <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT+plotH}" stroke="var(--ink-soft)" stroke-width="1"/>
+    <line x1="${padL}" y1="${padT+plotH}" x2="${w-padR}" y2="${padT+plotH}" stroke="var(--ink-soft)" stroke-width="1"/>
+    <polyline points="${pts.join(' ')}" fill="none" stroke="${opts.color||'var(--bad)'}" stroke-width="2.5"/>
+    ${dots}${labs}
+  </svg>`;
+}
+
+/* ============ STATE / STORAGE ============ */
+const STORE_KEY = "hddStudyApp_v1";
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return {fcStatus:{}, quizAnswered:0, quizCorrect:0};
+}
+function saveState(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+}
+let state = loadState();
+
+function updateSideStats(){
+  const done = Object.values(state.fcStatus).filter(v=>v==="done").length;
+  document.getElementById("statFcDone").textContent = done + "/" + flashcardsData.length;
+  document.getElementById("statQuizDone").textContent = state.quizAnswered;
+  document.getElementById("statAcc").textContent = state.quizAnswered ? Math.round(100*state.quizCorrect/state.quizAnswered)+"%" : "—";
+}
+
+/* ============ NAV ============ */
+function showSection(id){
+  document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
+  document.getElementById("sec-"+id).classList.add("active");
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active", b.dataset.section===id));
+  if(id==="dashboard") renderDashboard();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.getElementById("nav").addEventListener("click",e=>{
+  const btn = e.target.closest("button[data-section]");
+  if(btn) showSection(btn.dataset.section);
+});
+document.querySelectorAll(".home-nav button[data-goto]").forEach(b=>{
+  b.addEventListener("click",()=>showSection(b.dataset.goto));
+});
+
+/* ============ FLASHCARDS ============ */
+let fcFilter = "All";
+let fcQuery = "";
+function categories(){
+  return ["All", ...new Set(flashcardsData.map(f=>f.cat))];
+}
+function renderFcFilters(){
+  const wrap = document.getElementById("fcFilters");
+  wrap.innerHTML = "";
+  categories().forEach(cat=>{
+    const b = document.createElement("button");
+    b.className = "chip" + (cat===fcFilter ? " active":"");
+    b.textContent = cat;
+    b.addEventListener("click",()=>{fcFilter=cat; renderFcFilters(); renderFlashcards();});
+    wrap.appendChild(b);
+  });
+}
+function renderFlashcards(){
+  const grid = document.getElementById("fcGrid");
+  grid.innerHTML = "";
+  const q = fcQuery.trim().toLowerCase();
+  flashcardsData
+    .filter(f => fcFilter==="All" || f.cat===fcFilter)
+    .filter(f => !q || f.t.toLowerCase().includes(q) || f.d.toLowerCase().includes(q))
+    .forEach((f)=>{
+      const idx = flashcardsData.indexOf(f);
+      const status = state.fcStatus[idx];
+      const card = document.createElement("div");
+      card.className = "flashcard" + (status==="done" ? " mastered":"");
+      card.innerHTML = `
+        <div class="inner">
+          <div class="face front">
+            <div class="cat">${f.cat}</div>
+            <div class="term">${f.t}</div>
+            <div class="hint">Click to flip</div>
+          </div>
+          <div class="face back">
+            <p>${f.d}</p>
+            <div class="fc-actions">
+              <button class="done">Done</button>
+              <button class="later">Review later</button>
+            </div>
+          </div>
+        </div>`;
+      card.addEventListener("click",(e)=>{
+        if(e.target.closest("button")) return;
+        card.classList.toggle("flipped");
+      });
+      card.querySelector(".done").addEventListener("click",(e)=>{
+        e.stopPropagation();
+        state.fcStatus[idx] = "done"; saveState(); updateSideStats(); renderFlashcards();
+      });
+      card.querySelector(".later").addEventListener("click",(e)=>{
+        e.stopPropagation();
+        state.fcStatus[idx] = "later"; saveState(); updateSideStats(); renderFlashcards();
+      });
+      grid.appendChild(card);
+    });
+}
+document.getElementById("fcSearch").addEventListener("input",e=>{
+  fcQuery = e.target.value; renderFlashcards();
+});
+
+/* ============ QUIZ ============ */
+let quizTopic = "All";
+let quizLen = 25;
+let quizQueue = [];
+let quizIndex = 0;
+let quizScore = 0;
+let answeredThis = false;
+let topicStats = {};
+
+function quizTopics(){ return ["All", ...new Set(questionsData.map(q=>q.topic))]; }
+function renderTopicPills(){
+  const wrap = document.getElementById("topicPills");
+  wrap.innerHTML = "";
+  quizTopics().forEach(t=>{
+    const b = document.createElement("button");
+    b.className = "pill" + (t===quizTopic ? " active":"");
+    b.textContent = t;
+    b.addEventListener("click",()=>{quizTopic=t; renderTopicPills();});
+    wrap.appendChild(b);
+  });
+}
+document.getElementById("lengthPills").addEventListener("click",e=>{
+  const b = e.target.closest("button[data-len]");
+  if(!b) return;
+  quizLen = b.dataset.len === "all" ? Infinity : parseInt(b.dataset.len,10);
+  document.querySelectorAll("#lengthPills .pill").forEach(p=>p.classList.remove("active"));
+  b.classList.add("active");
+});
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+document.getElementById("startQuizBtn").addEventListener("click",()=>{
+  let pool = questionsData;
+  if(quizTopic!=="All") pool = pool.filter(q=>q.topic===quizTopic);
+  quizQueue = shuffle(pool).slice(0, Math.min(quizLen, pool.length));
+  if(quizQueue.length===0){ alert("No questions in the selected topic."); return; }
+  quizIndex = 0; quizScore = 0; topicStats = {};
+  document.getElementById("quizSetup").style.display="none";
+  document.getElementById("quizResult").style.display="none";
+  document.getElementById("quizPlay").style.display="block";
+  showQuestion(0);
+});
+
+function showQuestion(i){
+  answeredThis = false;
+  const q = quizQueue[i];
+  document.getElementById("qCounter").textContent = `Question ${i+1} of ${quizQueue.length}`;
+  document.getElementById("qScore").textContent = `Correct: ${quizScore}`;
+  document.getElementById("quizFill").style.width = Math.round(100*i/quizQueue.length)+"%";
+  document.getElementById("qTopic").textContent = q.topic;
+  document.getElementById("qText").textContent = q.q;
+  const optsWrap = document.getElementById("qOpts");
+  optsWrap.innerHTML = "";
+  const order = q.a.map((text,idx)=>({text,idx}));
+  order.forEach(opt=>{
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.textContent = opt.text;
+    b.addEventListener("click",()=>checkAnswer(opt.idx, q, b));
+    optsWrap.appendChild(b);
+  });
+  document.getElementById("qFeedback").className = "feedback";
+  document.getElementById("qFeedback").textContent = "";
+  document.getElementById("nextBtn").classList.remove("show");
+}
+
+function checkAnswer(selectedIdx, q, btnEl){
+  if(answeredThis) return;
+  answeredThis = true;
+  state.quizAnswered++;
+  const correct = selectedIdx === q.c;
+  if(correct){ quizScore++; state.quizCorrect++; }
+  if(!topicStats[q.topic]) topicStats[q.topic] = {correct:0,total:0};
+  topicStats[q.topic].total++;
+  if(correct) topicStats[q.topic].correct++;
+  saveState(); updateSideStats();
+  document.querySelectorAll("#qOpts .opt").forEach(b=>{
+    b.classList.add("disabled");
+    const bIdx = q.a.indexOf(b.textContent);
+  });
+  const buttons = Array.from(document.querySelectorAll("#qOpts .opt"));
+  buttons.forEach(b=>{
+    if(b.textContent === q.a[q.c]) b.classList.add("correct");
+  });
+  if(!correct) btnEl.classList.add("incorrect");
+  const fb = document.getElementById("qFeedback");
+  fb.classList.add("show", correct ? "right":"wrong");
+  fb.textContent = (correct ? "Correct! " : "Not quite. ") + q.e;
+  document.getElementById("qScore").textContent = `Correct: ${quizScore}`;
+  document.getElementById("nextBtn").classList.add("show");
+}
+
+document.getElementById("nextBtn").addEventListener("click",()=>{
+  quizIndex++;
+  if(quizIndex >= quizQueue.length){
+    document.getElementById("quizFill").style.width = "100%";
+    document.getElementById("quizPlay").style.display="none";
+    document.getElementById("quizResult").style.display="block";
+    const pct = Math.round(100*quizScore/quizQueue.length);
+    document.getElementById("resultScore").textContent = quizScore + " / " + quizQueue.length;
+    let label = pct>=80 ? "Excellent — you have a strong command of the material." : pct>=50 ? "Well done — review the topics you missed." : "Keep practicing — try going back to the flashcards.";
+    document.getElementById("resultLabel").textContent = label + " (" + pct + "%)";
+    const topics = Object.keys(topicStats);
+    const chartWrap = document.getElementById("resultChartWrap");
+    if(topics.length > 1){
+      const shortLabels = topics.map(t=> t.length>16 ? t.slice(0,15)+"…" : t);
+      const pcts = topics.map(t=> Math.round(100*topicStats[t].correct/topicStats[t].total));
+      chartWrap.innerHTML = `<h3 style="text-align:center;">Results by topic</h3>` + barChartSVG(shortLabels, pcts, {height:200});
+    }else{
+      chartWrap.innerHTML = "";
+    }
+  }else{
+    showQuestion(quizIndex);
+  }
+});
+document.getElementById("retryBtn").addEventListener("click",()=>{
+  document.getElementById("quizResult").style.display="none";
+  document.getElementById("quizSetup").style.display="block";
+});
+
+
+/* ============ VISUALIZATIONS ============ */
+const litmusData = [
+ {n:"01",t:"Rejects the democratic rules of the game",e:"Refuses to accept election results, encourages coup attempts or insurrection, or questions the legitimacy of the constitution."},
+ {n:"02",t:"Denies the legitimacy of political opponents",e:"Describes rivals as subversive, traitors or an existential threat, rather than as legitimate opponents."},
+ {n:"03",t:"Tolerates or encourages violence",e:"Has ties to armed groups, or refuses to clearly condemn violence by their own supporters."},
+ {n:"04",t:"Is ready to curtail civil liberties",e:"Supports laws that restrict freedom of speech or the press, or threatens critics with legal reprisals."},
+];
+function renderLitmus(){
+  const wrap = document.getElementById("litmusWheel");
+  wrap.innerHTML = "";
+  litmusData.forEach(c=>{
+    const div = document.createElement("div");
+    div.className = "crit-item";
+    div.innerHTML = `<div class="n">${c.n}</div><h4>${c.t}</h4><div class="exp">${c.e}</div>`;
+    div.addEventListener("click",()=>div.classList.toggle("open"));
+    wrap.appendChild(div);
+  });
+  document.getElementById("litmusChart").innerHTML = barChartSVG(
+    litmusData.map(c=>c.n), litmusData.map(()=>100), {height:150, suffix:""}
+  );
+}
+
+/* ---- Guardrails (road) diagram ---- */
+function railRoadSVG(mode){
+  if(mode==="broken"){
+    return `<svg viewBox="0 0 300 320">
+      <polygon points="90,300 210,300 175,20 125,20" fill="var(--parchment-dark)" stroke="var(--line)" stroke-width="1"/>
+      <line x1="150" y1="300" x2="150" y2="20" stroke="#fff" stroke-width="3" stroke-dasharray="10 10" opacity=".6"/>
+      <line x1="92" y1="120" x2="60" y2="150" stroke="var(--bad)" stroke-width="4"/>
+      <circle cx="55" cy="155" r="5" fill="var(--bad)"/>
+      <line x1="96" y1="180" x2="70" y2="210" stroke="var(--bad)" stroke-width="4"/>
+      <text x="30" y="100" font-size="11" fill="var(--bad)" font-weight="700">Mutual toleration</text>
+      <line x1="208" y1="120" x2="240" y2="150" stroke="var(--ink-soft)" stroke-width="4" stroke-dasharray="4 4"/>
+      <text x="215" y="100" font-size="11" fill="var(--ink-soft)" font-weight="700" text-anchor="end">Institutional</text>
+      <text x="215" y="113" font-size="11" fill="var(--ink-soft)" font-weight="700" text-anchor="end">forbearance</text>
+      <g transform="translate(190,190) rotate(35)">
+        <rect x="-22" y="-12" width="44" height="24" rx="4" fill="var(--bad)"/>
+        <circle cx="-13" cy="12" r="6" fill="var(--ink)"/>
+        <circle cx="13" cy="12" r="6" fill="var(--ink)"/>
+      </g>
+      <text x="150" y="30" font-size="15" fill="var(--bad)" font-weight="700" text-anchor="middle">OFF THE ROAD</text>
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 300 320">
+    <polygon points="90,300 210,300 175,20 125,20" fill="var(--parchment-dark)" stroke="var(--line)" stroke-width="1"/>
+    <line x1="150" y1="300" x2="150" y2="20" stroke="#fff" stroke-width="3" stroke-dasharray="10 10" opacity=".6"/>
+    <line x1="90" y1="300" x2="125" y2="20" stroke="var(--brass)" stroke-width="4"/>
+    ${[40,90,140,190,240,280].map(y=>`<line x1="${90+(300-y)/280*35}" y1="${y}" x2="${90+(300-y)/280*35}" y2="${y-14}" stroke="var(--ink)" stroke-width="3"/>`).join("")}
+    <line x1="210" y1="300" x2="175" y2="20" stroke="var(--brass)" stroke-width="4"/>
+    ${[40,90,140,190,240,280].map(y=>`<line x1="${210-(300-y)/280*35}" y1="${y}" x2="${210-(300-y)/280*35}" y2="${y-14}" stroke="var(--ink)" stroke-width="3"/>`).join("")}
+    <text x="55" y="180" font-size="11" fill="var(--brass)" font-weight="700" text-anchor="middle" transform="rotate(-8 55 180)">Mutual</text>
+    <text x="55" y="193" font-size="11" fill="var(--brass)" font-weight="700" text-anchor="middle" transform="rotate(-8 55 193)">toleration</text>
+    <text x="248" y="180" font-size="10.5" fill="var(--brass)" font-weight="700" text-anchor="middle" transform="rotate(8 248 180)">Institutional</text>
+    <text x="248" y="193" font-size="10.5" fill="var(--brass)" font-weight="700" text-anchor="middle" transform="rotate(8 248 193)">forbearance</text>
+    <g transform="translate(150,210)">
+      <rect x="-22" y="-12" width="44" height="24" rx="4" fill="var(--good)"/>
+      <circle cx="-13" cy="12" r="6" fill="var(--ink)"/>
+      <circle cx="13" cy="12" r="6" fill="var(--ink)"/>
+    </g>
+  </svg>`;
+}
+function renderRail(mode){
+  document.getElementById("railStage").innerHTML = railRoadSVG(mode);
+  document.getElementById("railCaption").textContent = mode==="broken"
+    ? "When the norms wear down — politicians stop seeing each other as legitimate rivals, or start exercising their prerogatives to the fullest — the system loses its guardrails, and political competition risks running off the road."
+    : "As long as both guardrails are intact, political competition stays on the road, even through sharp curves (tough but fair political struggle).";
+}
+document.getElementById("railToggle").addEventListener("click",e=>{
+  const b = e.target.closest("button[data-rail]");
+  if(!b) return;
+  document.querySelectorAll("#railToggle .pill").forEach(p=>p.classList.remove("active"));
+  b.classList.add("active");
+  renderRail(b.dataset.rail);
+});
+
+/* ---- Three steps to capture a democracy ---- */
+const stepsData = [
+ {n:"1",t:"Capture the referees",e:"Pack courts, electoral authorities and other independent oversight bodies with loyalists, so that they stop acting as a brake on the exercise of power. Examples: Chávez in Venezuela, Fujimori in Peru."},
+ {n:"2",t:"Sideline the key players",e:"Silence or buy the loyalty of the media, business and critical voices — often through legal or economic pressure rather than open violence."},
+ {n:"3",t:"Change the rules of the game",e:"Change electoral laws, district boundaries or the constitution to systematically disadvantage the opposition and entrench one’s own hold on power."},
+];
+function renderSteps(){
+  const wrap = document.getElementById("stepsWheel");
+  wrap.innerHTML = "";
+  stepsData.forEach(c=>{
+    const div = document.createElement("div");
+    div.className = "crit-item";
+    div.innerHTML = `<div class="n">${c.n}</div><h4>${c.t}</h4><div class="exp">${c.e}</div>`;
+    div.addEventListener("click",()=>div.classList.toggle("open"));
+    wrap.appendChild(div);
+  });
+}
+
+/* ---- Timeline of historical cases ---- */
+const hddTimelineData = [
+ {y:"1922",t:"Italy — Mussolini",d:"King Victor Emmanuel III appoints Mussolini prime minister even though the Fascists lack a majority — a fateful alliance that opens the way to one-party rule."},
+ {y:"1933",t:"Germany — Hitler",d:"President Hindenburg appoints Hitler Reich Chancellor after pressure from conservatives such as Franz von Papen, who believed they could control him."},
+ {y:"1946–55",t:"Argentina — Perón",d:"Juan Perón uses his congressional majority to remove judges and gradually dismantle independent institutions."},
+ {y:"1973",t:"Chile — the military coup",d:"After years of collapsed mutual toleration between left and right, Salvador Allende is overthrown in a violent military coup under General Pinochet."},
+ {y:"1992",t:"Peru — Fujimori’s self-coup",d:"President Alberto Fujimori himself dissolves Congress and seizes unchecked power — a classic example of an autogolpe."},
+ {y:"1998–2013",t:"Venezuela — Chávez",d:"Hugo Chávez wins election after election while step by step capturing the courts and the media — \"death by a thousand cuts\"."},
+ {y:"2010–",t:"Hungary — Orbán",d:"Viktor Orbán’s Fidesz wins a two-thirds majority and rewrites the constitution, the judiciary and the media landscape in its own favor."},
+ {y:"2016–",t:"USA — norm erosion under debate",d:"The book argues that several of its warning signs became visible in American politics — an interpretation that is still actively debated among scholars and observers."},
+];
+function renderHddTimeline(){
+  const wrap = document.getElementById("hddTimeline");
+  wrap.innerHTML = "";
+  hddTimelineData.forEach(t=>{
+    const div = document.createElement("div");
+    div.className = "tl-item";
+    div.innerHTML = `<div class="yr">${t.y}</div><h4>${t.t}</h4><p>${t.d}</p>`;
+    wrap.appendChild(div);
+  });
+}
+
+function renderPolChart(){
+  document.getElementById("polChart").innerHTML = lineChartSVG(
+    ["1950","1970","1990","2000","2010","2016"],
+    [20,25,40,55,70,85],
+    {height:190}
+  );
+}
+
+document.getElementById("vizTabs").addEventListener("click",e=>{
+  const b = e.target.closest("button[data-viz]");
+  if(!b) return;
+  document.querySelectorAll("#vizTabs .pill").forEach(p=>p.classList.remove("active"));
+  b.classList.add("active");
+  document.querySelectorAll(".viz-panel").forEach(p=>p.classList.remove("active"));
+  document.getElementById("viz-"+b.dataset.viz).classList.add("active");
+});
+
+/* ============ READING QUESTIONS ============ */
+const readingQuestionsData = [
+ {
+   q:"Can a democracy die without a single coup?",
+   vad:"The book argues yes — most democracies today do not die through a dramatic military coup but through a long series of small, technically legal steps (\"death by a thousand cuts\") that gradually erode the system while elections continue to be held.",
+   varfor:"Because each individual step is often small, technically legal and can be defended with legitimate arguments (security, efficiency, electoral reform), it is hard for citizens and institutions to identify a clear threshold to react to until it is already too late.",
+   hur:"The book shows this through cases such as Venezuela and Hungary, where elected leaders step by step captured courts, electoral authorities and the media — while continuing to win elections and claiming democratic legitimacy throughout the process."
+ },
+ {
+   q:"Are written laws enough to protect democracy?",
+   vad:"No, according to the book — written constitutions need to be complemented by unwritten norms (mutual toleration and institutional forbearance) to work in practice.",
+   varfor:"Laws can always be interpreted, circumvented or used \"to the max\" in ways that are technically legal but still undermine the purpose of the system (constitutional hardball). Without norms that restrain that behavior, the written rules become insufficient.",
+   hur:"The book shows this with examples such as the filibuster in the U.S. Senate and the two-term norm for presidents — both of which long rested solely on voluntary forbearance, not law, until the latter was formalized in 1951 after the norm had been broken."
+ },
+ {
+   q:"Where is the line between tough politics and constitutional hardball?",
+   vad:"The book distinguishes between normal, tough political struggle within the bounds of the system, and constitutional hardball — exercising one’s legal prerogatives to the fullest with the aim of permanently defeating the opponent rather than just winning the battle at hand.",
+   varfor:"The line matters because all politics involves conflict — but if every victory is used to entrench power and wipe out the opposition’s chances of ever winning back, the democratic \"character of a game\" disappears: that you can lose today and win tomorrow.",
+   hur:"The book illustrates this with the 2003 Texas redistricting — technically legal, but according to observers designed explicitly to entrench one party’s power rather than just win the next election."
+ },
+];
+function renderReadingQuestions(){
+  const wrap = document.getElementById("rqList");
+  wrap.innerHTML = "";
+  readingQuestionsData.forEach(item=>{
+    const div = document.createElement("div");
+    div.className = "rq-item";
+    div.innerHTML = `
+      <button class="rq-head"><h3>${item.q}</h3><span class="arrow">›</span></button>
+      <div class="rq-body"><div class="rq-body-inner">
+        <div class="rq-block"><div class="lbl">What</div><p>${item.vad}</p></div>
+        <div class="rq-block"><div class="lbl">Why</div><p>${item.varfor}</p></div>
+        <div class="rq-block"><div class="lbl">How</div><p>${item.hur}</p></div>
+      </div></div>`;
+    div.querySelector(".rq-head").addEventListener("click",()=>div.classList.toggle("open"));
+    wrap.appendChild(div);
+  });
+}
+
+/* ============ REAL-WORLD EXAMPLES ============ */
+const exGatekeepingData = [
+ {t:"Belgium 1936",w:82,d:"Even though far-right parties (Rex and the VNV) won almost 20% of the vote, the Catholic Party’s leadership refused any alliance with them and instead built a cross-bloc unity government to keep them away from power."},
+ {t:"Finland 1930–31",w:78,d:"The far-right Lapua Movement was isolated and eventually banned by the government, after its violence and its demands to strip communists of the right to vote had gone too far even for its former sympathizers."},
+ {t:"Austria 2016",w:75,d:"Leading politicians from the conservative ÖVP chose to publicly endorse their ideological opponent, the Green Van der Bellen, to prevent the far-right FPÖ candidate Hofer from winning the presidency."},
+ {t:"Sweden 1933 (AVF)",w:70,d:"The conservative General Electoral League (AVF) expelled its own youth organization after it had become increasingly pro-Nazi — and accepted lost votes as the price of keeping extremists out of the party."},
+];
+function renderExGatekeeping(){
+  const wrap = document.getElementById("exGatekeeping");
+  wrap.innerHTML = "";
+  exGatekeepingData.forEach(c=>{
+    const div = document.createElement("div");
+    div.className = "cond-card";
+    div.innerHTML = `<b>${c.t}</b><div class="w"><div style="width:${c.w}%"></div></div><p>${c.d}</p>`;
+    wrap.appendChild(div);
+  });
+}
+
+function renderExBacksliding(){
+  const wrap = document.getElementById("exBacksliding");
+  wrap.innerHTML = `
+    <div class="cond-grid">
+      <div class="cond-card"><b>Venezuela under Hugo Chávez (1998–2013)</b><div class="w"><div style="width:80%"></div></div><p>Chávez repeatedly won democratic elections while step by step packing the Supreme Court with loyalists, weakening independent media and eventually ruling, in practice, without real resistance from other centers of power.</p></div>
+      <div class="cond-card"><b>Peru under Alberto Fujimori (1990–2000)</b><div class="w"><div style="width:70%"></div></div><p>In 1992 Fujimori carried out a self-coup (autogolpe): with the military’s backing he himself dissolved Congress and the constitutional court, and then wrote a new constitution that favored himself.</p></div>
+    </div>
+    <div style="margin-top:20px;">
+      <h4>Illustrated trend: institutional independence in Venezuela</h4>
+      ${lineChartSVG(["1998","2002","2006","2010","2013"], [78,60,45,30,18], {height:180})}
+      <p class="chart-note">A simplified, illustrative trend line — not exact measurements from any specific index. The actual, documented dismantling of the independence of the courts and the media during the period is, however, well established both in the book and in independent sources.</p>
+    </div>`;
+}
+
+function renderExDebated(){
+  const wrap = document.getElementById("exDebated");
+  wrap.innerHTML = `
+    <div class="debated-card">
+      <span class="badge">The book’s own main example — actively debated</span>
+      <h4>The USA during and after Donald Trump’s presidency</h4>
+      <p>The book was published in 2018 with the explicit thesis that several of its warning signs — norm-breaking rhetoric, questioned electoral legitimacy, constitutional hardball — were already visible in American politics. That makes the USA the book’s own central case study, rather than a neutral comparison country.</p>
+      <div class="split">
+        <div>
+          <div class="h">Arguments supporting the book’s thesis</div>
+          Repeated, unsubstantiated claims of massive electoral fraud, constitutional hardball over judicial appointments, and a documented high share of false public statements have been interpreted by the authors and many other political scientists as signs of norm erosion.
+        </div>
+        <div>
+          <div class="h">Common counterarguments</div>
+          Courts — including judges appointed by Trump himself — consistently rejected the fraud claims for lack of evidence, power was ultimately handed over, and subsequent elections were held and certified in the customary way, which according to some observers shows that the guardrails withstood the strain better than the book predicted.
+        </div>
+      </div>
+      <p style="margin-top:14px;">The point of including the case is not to settle the debate for you, but to practice applying the book’s own concepts — norm erosion, constitutional hardball, institutional resilience — to a case where the assessment is still open and where the book itself is a party to the debate, not a neutral outside observer.</p>
+    </div>`;
+}
+
+const hddHistoryData = [
+ {t:"Chile — the collapse of polarization (1970–1973)",yr:"1970–1973",d:"During Salvador Allende’s presidency, mutual distrust between left and right escalated to the point where both sides began to see each other as existential enemies rather than legitimate political opponents. The Christian Democrats’ leader declared that the goal was to \"not let Allende score a single goal\" — a total refusal to cooperate that made a peaceful solution impossible and ended in the 1973 military coup.",tie:"Connects to <b>mutual toleration</b> — shows what happens when the norm collapses completely between two camps, even before any institutions have formally changed."},
+ {t:"The fall of the Weimar Republic",yr:"1919–1933/34",d:"The Weimar Republic was founded in 1919 as a liberal, parliamentary democracy. Conservative politicians such as Franz von Papen believed they could use and control Hitler by helping him to power in January 1933 — a fateful alliance that proved to be a fateful mistake. Within little more than a year, the Weimar Republic’s democratic institutions had been completely dismantled.",tie:"Connects to <b>fateful alliances</b> and <b>the litmus test</b> — a historical example of how established politicians, believing they are acting with strategic wisdom, themselves open the door to an authoritarian takeover."},
+];
+function renderExHistory(){
+  const wrap = document.getElementById("exHistory");
+  wrap.innerHTML = "";
+  hddHistoryData.forEach(h=>{
+    const div = document.createElement("div");
+    div.className = "history-card";
+    div.innerHTML = `<h4>${h.t}</h4><div class="yr">${h.yr}</div><p>${h.d}</p><div class="tie">${h.tie}</div>`;
+    wrap.appendChild(div);
+  });
+}
+
+/* ============ DASHBOARD ============ */
+function renderDashboard(){
+  const done = Object.values(state.fcStatus).filter(v=>v==="done").length;
+  const later = Object.values(state.fcStatus).filter(v=>v==="later").length;
+  document.getElementById("dashFcDone").textContent = done;
+  document.getElementById("dashFcLater").textContent = later;
+  document.getElementById("dashQuizAnswered").textContent = state.quizAnswered;
+  document.getElementById("dashQuizAcc").textContent = state.quizAnswered ? Math.round(100*state.quizCorrect/state.quizAnswered)+"%" : "—";
+}
+document.getElementById("resetBtn").addEventListener("click",()=>{
+  if(confirm("Reset all saved progress (flashcards and quiz statistics)?")){
+    state = {fcStatus:{}, quizAnswered:0, quizCorrect:0};
+    saveState(); updateSideStats(); renderFlashcards(); renderDashboard();
+  }
+});
+
+/* ============ INIT ============ */
+
+/* ============ INIT ============ */
+function initApp(){
+  renderFcFilters();
+  renderFlashcards();
+  renderTopicPills();
+  renderLitmus();
+  renderRail("intact");
+  renderSteps();
+  renderHddTimeline();
+  renderPolChart();
+  renderReadingQuestions();
+  renderExGatekeeping();
+  renderExBacksliding();
+  renderExDebated();
+  renderExHistory();
+  updateSideStats();
+}
+initApp();
+</script>
+</body>
+</html>
